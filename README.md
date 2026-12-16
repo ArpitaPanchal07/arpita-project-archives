@@ -1,4 +1,4 @@
-# Vericover — Insurance Premium Prediction Platform
+# Insurance Premium Prediction Platform
 
 An enterprise-grade machine learning web platform for health insurance premium estimation, factor-level explainability, scenario comparison, and model performance analytics.
 
