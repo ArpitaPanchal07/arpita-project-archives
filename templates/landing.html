@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Vericover | Insurance Premium Prediction Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="vc-hero">
+  <div class="vc-container vc-hero-grid">
+    <div>
+      <div class="vc-eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Unified Actuarial Prediction Engine
+      </div>
+      <h1 class="vc-hero-title">Transparent Health Insurance Premium Estimation Powered by Validated ML</h1>
+      <p class="vc-hero-copy">
+        Estimate annual healthcare insurance premiums in seconds using a leak-free Random Forest regression pipeline. Examine factor-level cost drivers, compare hypothetical profiles side by side, and export audit-ready PDF reports.
+      </p>
+      <div class="vc-hero-cta">
+        <a href="{{ url_for('calculator') }}" class="btn btn-teal btn-lg">
+          Calculate Your Premium
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="#how-it-works" class="btn btn-secondary btn-lg" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.25);color:#FFFFFF;">
+          Explore Platform
+        </a>
+      </div>
+
+      <div class="vc-hero-facts">
+        <div>
+          <div class="vc-hero-fact-val">{{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }}</div>
+          <div class="vc-hero-fact-lbl">Cleaned Policy Records Evaluated</div>
+        </div>
+        <div>
+          <div class="vc-hero-fact-val">R² {{ "%.4f"|format(metadata.selected_metrics.r2_score) }}</div>
+          <div class="vc-hero-fact-lbl">Held-Out Test Score (Random Forest)</div>
+        </div>
+        <div>
+          <div class="vc-hero-fact-val">₹ {{ "{:,.0f}".format(metadata.selected_metrics.mae) }}</div>
+          <div class="vc-hero-fact-lbl">Mean Absolute Test Error (MAE)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Architectural Estimation Preview Panel (Grounded in Actual Feature Importances) -->
+    <div class="vc-hero-panel" aria-label="Model architecture preview">
+      <div class="vc-hero-panel-head">
+        <span>INFERENCE ARCHITECTURE</span>
+        <span class="vc-badge vc-badge-sage" style="background:rgba(22,140,140,0.2);color:#7DD3CE;border-color:rgba(125,211,206,0.35);">
+          Auto-Selected: {{ metadata.selected_model }}
+        </span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+        <div style="background:rgba(255,255,255,0.06);padding:12px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);">
+          <div style="font-size:0.72rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em;">Dataset Median</div>
+          <div class="num" style="font-size:1.25rem;font-weight:700;color:#FFFFFF;margin-top:2px;">₹ {{ "{:,.2f}".format(metadata.dataset_insights.expenses_summary.median) }}</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);padding:12px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);">
+          <div style="font-size:0.72rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em;">5-Fold CV R²</div>
+          <div class="num" style="font-size:1.25rem;font-weight:700;color:#7DD3CE;margin-top:2px;">{{ "%.4f"|format(metadata.selected_metrics.cv_r2_mean) }}</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.76rem;font-weight:600;color:#CBD5E1;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">
+        Global Model Feature Importance
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for item in metadata.feature_importances %}
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:#E2E8F0;margin-bottom:4px;">
+            <span>{{ item.label }}</span>
+            <span class="mono" style="color:#7DD3CE;">{{ "%.1f"|format(item.percentage) }}%</span>
+          </div>
+          <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:{{ item.percentage }}%;background:#168C8C;border-radius:3px;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Key Platform Capabilities -->
+<section class="vc-section">
+  <div class="vc-container">
+    <div style="max-width:640px;margin-bottom:36px;">
+      <div class="vc-eyebrow vc-eyebrow-dark">Platform Capabilities</div>
+      <h2 style="margin:0 0 10px;font-size:1.75rem;font-weight:700;color:var(--navy-midnight);letter-spacing:-0.02em;">
+        Designed for Customers, Built on Rigorous Data Science
+      </h2>
+      <p style="margin:0;color:var(--slate);font-size:0.96rem;">
+        Rather than exposing raw machine learning internals to end users, Vericover delivers a streamlined insurance estimation workflow backed by verified model evaluation.
+      </p>
+    </div>
+
+    <div class="vc-grid-3">
+      <div class="vc-card vc-card-pad">
+        <div style="width:40px;height:40px;border-radius:8px;background:var(--sage-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:1.05rem;font-weight:700;color:var(--navy-midnight);">Automated Best-Model Routing</h3>
+        <p style="margin:0;color:var(--slate);font-size:0.9rem;">
+          Eight regression algorithms were benchmarked on held-out test data. The top-performing Random Forest pipeline is selected automatically so users never have to guess between models.
+        </p>
+      </div>
+
+      <div class="vc-card vc-card-pad">
+        <div style="width:40px;height:40px;border-radius:8px;background:var(--sage-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:1.05rem;font-weight:700;color:var(--navy-midnight);">Factor-Level Explainability</h3>
+        <p style="margin:0;color:var(--slate);font-size:0.9rem;">
+          Every estimate includes the 10th–90th percentile interval across 100 decision trees, dataset cost-tier ranking, and live counterfactual sensitivity showing each input's rupee impact.
+        </p>
+      </div>
+
+      <div class="vc-card vc-card-pad">
+        <div style="width:40px;height:40px;border-radius:8px;background:var(--sage-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:1.05rem;font-weight:700;color:var(--navy-midnight);">Comparison &amp; PDF Reports</h3>
+        <p style="margin:0;color:var(--slate);font-size:0.9rem;">
+          Compare hypothetical lifestyle scenarios side by side, review logged estimate trends in the Analytics workspace, and export structured PDF reports for documentation.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="vc-section" style="background:#FFFFFF;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="vc-container">
+    <div style="max-width:620px;margin-bottom:36px;">
+      <div class="vc-eyebrow vc-eyebrow-dark">Workflow Architecture</div>
+      <h2 style="margin:0 0 10px;font-size:1.75rem;font-weight:700;color:var(--navy-midnight);letter-spacing:-0.02em;">
+        How the Estimation Pipeline Works
+      </h2>
+      <p style="margin:0;color:var(--slate);font-size:0.96rem;">
+        Consistent preprocessing during training and live inference eliminates feature mismatch and data leakage.
+      </p>
+    </div>
+
+    <div class="vc-grid-4">
+      <div class="vc-kpi">
+        <div class="vc-kpi-label">Step 01</div>
+        <div style="font-weight:700;color:var(--navy-midnight);margin-bottom:6px;">Validated Profile Input</div>
+        <p style="margin:0;font-size:0.86rem;color:var(--slate);">
+          Enter age, gender, BMI (or height and weight), smoking status, dependents, and region with real-time range validation.
+        </p>
+      </div>
+      <div class="vc-kpi">
+        <div class="vc-kpi-label">Step 02</div>
+        <div style="font-weight:700;color:var(--navy-midnight);margin-bottom:6px;">Unified Transformation</div>
+        <p style="margin:0;font-size:0.86rem;color:var(--slate);">
+          Inputs pass through the exact fitted ColumnTransformer (median imputation, StandardScaler, and OneHotEncoder) used in training.
+        </p>
+      </div>
+      <div class="vc-kpi">
+        <div class="vc-kpi-label">Step 03</div>
+        <div style="font-weight:700;color:var(--navy-midnight);margin-bottom:6px;">Ensemble Estimation</div>
+        <p style="margin:0;font-size:0.86rem;color:var(--slate);">
+          The 100-tree Random Forest produces a point estimate alongside the empirical 10th–90th percentile tree dispersion range.
+        </p>
+      </div>
+      <div class="vc-kpi">
+        <div class="vc-kpi-label">Step 04</div>
+        <div style="font-weight:700;color:var(--navy-midnight);margin-bottom:6px;">Insights &amp; Export</div>
+        <p style="margin:0;font-size:0.86rem;color:var(--slate);">
+          Review counterfactual cost drivers, benchmark against dataset quantiles, save to history, or download a PDF report.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust, Transparency & Why Choose -->
+<section class="vc-section">
+  <div class="vc-container">
+    <div class="vc-grid-2" style="gap:28px;align-items:stretch;">
+      <div class="vc-card vc-card-pad">
+        <div class="vc-eyebrow vc-eyebrow-dark">Why Choose Vericover</div>
+        <h3 style="margin:0 0 12px;font-size:1.3rem;font-weight:700;color:var(--navy-midnight);">
+          Built for Honest Statistical Interpretation
+        </h3>
+        <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.92rem;display:flex;flex-direction:column;gap:10px;">
+          <li><strong>No Fabricated Confidence Scores:</strong> Uncertainty bounds are computed directly from the dispersion across individual decision trees in the ensemble.</li>
+          <li><strong>Leak-Free Evaluation:</strong> Train/test splitting (80/20) precedes all imputation and scaling, preventing optimistic test leakage.</li>
+          <li><strong>Regression-Appropriate Metrics:</strong> Performance is reported strictly via R², MAE, MSE, and RMSE—never misleading classification percentages.</li>
+          <li><strong>Real Persistent History:</strong> Analytics reflect only actual estimates you run and store locally, paired with empirical dataset summaries.</li>
+        </ul>
+      </div>
+
+      <div class="vc-card vc-card-pad" style="background:var(--navy-midnight);color:#FFFFFF;border-color:var(--navy-deep);display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="vc-eyebrow">Transparency &amp; Scope</div>
+          <h3 style="margin:0 0 12px;font-size:1.3rem;font-weight:700;">
+            Clear Boundaries &amp; Disclosures
+          </h3>
+          <p style="margin:0 0 14px;color:#CBD5E1;font-size:0.92rem;line-height:1.6;">
+            Predictions are derived from {{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }} cleaned policy expense records covering ages 16–65 across four U.S.-style regional categories, formatted in Indian Rupees (₹) per the platform specification.
+          </p>
+          <p style="margin:0 0 22px;color:#94A3B8;font-size:0.86rem;line-height:1.6;">
+            Outputs represent statistical estimates for educational, portfolio, and analytical planning—not official underwriting quotes or policy contracts.
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="{{ url_for('calculator') }}" class="btn btn-teal">Launch Premium Calculator</a>
+          <a href="{{ url_for('methodology') }}" class="btn btn-secondary" style="background:transparent;border-color:rgba(255,255,255,0.28);color:#FFFFFF;">Inspect Model Benchmarks</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

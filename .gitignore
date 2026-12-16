@@ -1,0 +1,36 @@
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local database
+predictions.db
+*.sqlite
+*.sqlite3
+
+# Unnecessary model files
+model.pkl
+
+# Environment variables and secrets
+.env
+.env.*
+
+# IDE files
+.idea/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
+
+# Nested project archives
+*.zip

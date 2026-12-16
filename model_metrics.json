@@ -1,0 +1,482 @@
+{
+  "selected_model": "Random Forest",
+  "selected_metrics": {
+    "name": "Random Forest",
+    "r2_score": 0.9805,
+    "cv_r2_mean": 0.9721,
+    "cv_r2_std": 0.0013,
+    "mae": 583.93,
+    "mse": 3089559.58,
+    "rmse": 1757.71,
+    "train_time_sec": 10.4,
+    "selected": true
+  },
+  "train_rows": 26539,
+  "test_rows": 6635,
+  "split_ratio": "80% Train / 20% Held-Out Test (random_state=42)",
+  "cross_validation": "5-Fold Cross-Validation on Training Split",
+  "cleaning_summary": {
+    "raw_rows": 35000,
+    "cleaned_rows": 33174,
+    "duplicate_rows_removed": 145,
+    "missing_target_rows_removed": 1685,
+    "negative_target_rows_removed": 2,
+    "missing_values_by_column": {
+      "age": 1765,
+      "sex": 1722,
+      "bmi": 1733,
+      "children": 1588,
+      "smoker": 1763,
+      "region": 1761,
+      "expenses": 1685
+    }
+  },
+  "models_comparison": [
+    {
+      "name": "Random Forest",
+      "r2_score": 0.9805,
+      "cv_r2_mean": 0.9721,
+      "cv_r2_std": 0.0013,
+      "mae": 583.93,
+      "mse": 3089559.58,
+      "rmse": 1757.71,
+      "train_time_sec": 10.4,
+      "selected": true
+    },
+    {
+      "name": "K-Nearest Neighbors (KNN)",
+      "r2_score": 0.9632,
+      "cv_r2_mean": 0.9493,
+      "cv_r2_std": 0.0032,
+      "mae": 829.61,
+      "mse": 5822507.2,
+      "rmse": 2412.99,
+      "train_time_sec": 4.75,
+      "selected": false
+    },
+    {
+      "name": "Decision Tree",
+      "r2_score": 0.957,
+      "cv_r2_mean": 0.9418,
+      "cv_r2_std": 0.0022,
+      "mae": 421.71,
+      "mse": 6799619.49,
+      "rmse": 2607.61,
+      "train_time_sec": 1.29,
+      "selected": false
+    },
+    {
+      "name": "HistGradientBoosting",
+      "r2_score": 0.9152,
+      "cv_r2_mean": 0.9121,
+      "cv_r2_std": 0.0016,
+      "mae": 2001.78,
+      "mse": 13416488.33,
+      "rmse": 3662.85,
+      "train_time_sec": 6.08,
+      "selected": false
+    },
+    {
+      "name": "Gradient Boosting",
+      "r2_score": 0.8864,
+      "cv_r2_mean": 0.8873,
+      "cv_r2_std": 0.0022,
+      "mae": 2373.55,
+      "mse": 17967690.53,
+      "rmse": 4238.83,
+      "train_time_sec": 49.3,
+      "selected": false
+    },
+    {
+      "name": "Lasso Regression",
+      "r2_score": 0.6836,
+      "cv_r2_mean": 0.6861,
+      "cv_r2_std": 0.0047,
+      "mae": 4912.31,
+      "mse": 50042837.22,
+      "rmse": 7074.1,
+      "train_time_sec": 0.82,
+      "selected": false
+    },
+    {
+      "name": "Linear Regression",
+      "r2_score": 0.6836,
+      "cv_r2_mean": 0.6861,
+      "cv_r2_std": 0.0047,
+      "mae": 4912.22,
+      "mse": 50043354.84,
+      "rmse": 7074.13,
+      "train_time_sec": 0.46,
+      "selected": false
+    },
+    {
+      "name": "Ridge Regression",
+      "r2_score": 0.6836,
+      "cv_r2_mean": 0.6861,
+      "cv_r2_std": 0.0047,
+      "mae": 4912.65,
+      "mse": 50043791.72,
+      "rmse": 7074.16,
+      "train_time_sec": 0.73,
+      "selected": false
+    }
+  ],
+  "feature_importances": [
+    {
+      "feature": "smoker",
+      "label": "Smoking Status",
+      "importance": 0.5719,
+      "percentage": 57.19
+    },
+    {
+      "feature": "bmi",
+      "label": "Body Mass Index (BMI)",
+      "importance": 0.2094,
+      "percentage": 20.94
+    },
+    {
+      "feature": "age",
+      "label": "Age",
+      "importance": 0.1375,
+      "percentage": 13.75
+    },
+    {
+      "feature": "children",
+      "label": "Dependents (Children)",
+      "importance": 0.0444,
+      "percentage": 4.44
+    },
+    {
+      "feature": "region",
+      "label": "Geographic Region",
+      "importance": 0.0248,
+      "percentage": 2.48
+    },
+    {
+      "feature": "sex",
+      "label": "Gender",
+      "importance": 0.012,
+      "percentage": 1.2
+    }
+  ],
+  "dataset_insights": {
+    "expenses_summary": {
+      "mean": 13708.6,
+      "median": 9563.03,
+      "std": 12511.42,
+      "min": 35.68,
+      "max": 64067.93,
+      "q25": 4719.89,
+      "q50": 9563.03,
+      "q75": 18310.83,
+      "q90": 36021.03,
+      "q95": 42211.14
+    },
+    "expense_percentile_grid": [
+      35.68,
+      1053.01,
+      1256.31,
+      1527.31,
+      1639.61,
+      1751.19,
+      1880.06,
+      2029.6,
+      2156.77,
+      2232.89,
+      2367.5,
+      2523.07,
+      2680.92,
+      2867.09,
+      2993.43,
+      3167.58,
+      3309.35,
+      3508.53,
+      3656.96,
+      3841.49,
+      3981.74,
+      4136.78,
+      4282.79,
+      4428.94,
+      4559.59,
+      4719.89,
+      4897.38,
+      5069.5,
+      5200.74,
+      5368.8,
+      5484.42,
+      5723.73,
+      5934.4,
+      6203.98,
+      6385.57,
+      6578.65,
+      6794.17,
+      7021.3,
+      7205.47,
+      7366.3,
+      7559.53,
+      7711.41,
+      7874.65,
+      8116.29,
+      8326.12,
+      8547.67,
+      8755.35,
+      8993.86,
+      9193.8,
+      9358.45,
+      9563.03,
+      9802.06,
+      10008.7,
+      10214.71,
+      10420.56,
+      10600.53,
+      10806.75,
+      10978.68,
+      11170.36,
+      11363.26,
+      11546.68,
+      11808.35,
+      12033.57,
+      12295.48,
+      12479.68,
+      12751.66,
+      13060.05,
+      13334.93,
+      13689.76,
+      13987.36,
+      14390.82,
+      14824.49,
+      15625.14,
+      16752.12,
+      17665.05,
+      18310.83,
+      18960.44,
+      19594.82,
+      20068.8,
+      20831.01,
+      21599.66,
+      22331.63,
+      23562.96,
+      24661.51,
+      25517.67,
+      26982.18,
+      28061.74,
+      29141.36,
+      32787.44,
+      34472.91,
+      36021.03,
+      37131.39,
+      38491.03,
+      39481.95,
+      40566.82,
+      42211.14,
+      43876.78,
+      46151.14,
+      47440.66,
+      48874.04,
+      64067.93
+    ],
+    "histogram": {
+      "counts": [
+        9624,
+        8760,
+        5645,
+        2412,
+        1696,
+        995,
+        1091,
+        1340,
+        1090,
+        357,
+        66,
+        98
+      ],
+      "edges": [
+        35.68,
+        5371.7,
+        10707.72,
+        16043.74,
+        21379.76,
+        26715.78,
+        32051.8,
+        37387.82,
+        42723.85,
+        48059.87,
+        53395.89,
+        58731.91,
+        64067.93
+      ]
+    },
+    "by_age_group": [
+      {
+        "label": "18-25",
+        "count": 6938,
+        "mean": 9272.6,
+        "median": 2719.38
+      },
+      {
+        "label": "26-35",
+        "count": 6355,
+        "mean": 10602.88,
+        "median": 4932.51
+      },
+      {
+        "label": "36-45",
+        "count": 5889,
+        "mean": 13855.72,
+        "median": 7559.52
+      },
+      {
+        "label": "46-55",
+        "count": 6880,
+        "mean": 16373.06,
+        "median": 10472.91
+      },
+      {
+        "label": "56+",
+        "count": 5411,
+        "mean": 19113.2,
+        "median": 13474.21
+      }
+    ],
+    "by_bmi_tier": [
+      {
+        "label": "Underweight (<18.5)",
+        "count": 453,
+        "mean": 8785.61,
+        "median": 4534.08
+      },
+      {
+        "label": "Normal (18.5-24.9)",
+        "count": 5321,
+        "mean": 10265.34,
+        "median": 8197.48
+      },
+      {
+        "label": "Overweight (25-29.9)",
+        "count": 9312,
+        "mean": 11364.32,
+        "median": 8951.92
+      },
+      {
+        "label": "Obese I (30-34.9)",
+        "count": 9043,
+        "mean": 14726.59,
+        "median": 9854.18
+      },
+      {
+        "label": "Obese II+ (35+)",
+        "count": 7391,
+        "mean": 17748.02,
+        "median": 10799.18
+      }
+    ],
+    "by_smoker": [
+      {
+        "label": "Non-Smoker",
+        "key": "no",
+        "count": 24680,
+        "mean": 8459.12,
+        "median": 7369.42
+      },
+      {
+        "label": "Smoker",
+        "key": "yes",
+        "count": 6781,
+        "mean": 32351.86,
+        "median": 34115.79
+      }
+    ],
+    "by_region": [
+      {
+        "label": "Northeast",
+        "key": "northeast",
+        "count": 7678,
+        "mean": 13132.21,
+        "median": 9937.66
+      },
+      {
+        "label": "Northwest",
+        "key": "northwest",
+        "count": 7385,
+        "mean": 13700.86,
+        "median": 9644.19
+      },
+      {
+        "label": "Southeast",
+        "key": "southeast",
+        "count": 8418,
+        "mean": 15223.14,
+        "median": 9382.06
+      },
+      {
+        "label": "Southwest",
+        "key": "southwest",
+        "count": 7970,
+        "mean": 12546.11,
+        "median": 9155.17
+      }
+    ],
+    "by_sex": [
+      {
+        "label": "Female",
+        "key": "female",
+        "count": 15596,
+        "mean": 13128.49,
+        "median": 9610.3
+      },
+      {
+        "label": "Male",
+        "key": "male",
+        "count": 15953,
+        "mean": 14289.13,
+        "median": 9529.89
+      }
+    ],
+    "by_children": [
+      {
+        "label": "0",
+        "count": 13490,
+        "mean": 12765.05,
+        "median": 10076.28
+      },
+      {
+        "label": "1",
+        "count": 7963,
+        "mean": 13739.77,
+        "median": 8993.85
+      },
+      {
+        "label": "2",
+        "count": 5716,
+        "mean": 15603.42,
+        "median": 9711.29
+      },
+      {
+        "label": "3",
+        "count": 3637,
+        "mean": 15435.4,
+        "median": 10947.79
+      },
+      {
+        "label": "4",
+        "count": 561,
+        "mean": 13661.9,
+        "median": 11033.67
+      },
+      {
+        "label": "5",
+        "count": 266,
+        "mean": 8124.71,
+        "median": 6823.34
+      }
+    ],
+    "baseline_profile": {
+      "age": 39.9,
+      "sex": "male",
+      "bmi": 30.3,
+      "children": 1,
+      "smoker": "no",
+      "region": "southeast"
+    }
+  }
+}

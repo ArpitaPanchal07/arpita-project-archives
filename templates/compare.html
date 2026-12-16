@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block title %}Scenario Compare | Vericover{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="vc-page-head">
+  <div class="vc-container">
+    <div class="vc-eyebrow">Sensitivity Analysis</div>
+    <h1 class="vc-page-title">Side-by-Side Scenario Comparison</h1>
+    <p class="vc-page-desc">
+      Evaluate up to four hypothetical insurance profiles simultaneously to quantify how lifestyle, BMI, age, or family changes affect the Random Forest premium estimate.
+    </p>
+  </div>
+</section>
+
+<section class="vc-section-compact">
+  <div class="vc-container" style="display:flex;flex-direction:column;gap:24px;">
+
+    <!-- Controls Bar -->
+    <div class="vc-card vc-card-pad" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+      <div>
+        <h2 class="vc-card-title">Scenario Profiles (<span id="scenarioCountLabel">2</span> of 4)</h2>
+        <p class="vc-card-subtitle">Adjust parameters in each column and click Run Comparison. Comparisons are not saved to prediction history.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="addScenarioBtn" class="btn btn-secondary">+ Add Scenario</button>
+        <button type="button" id="runCompareBtn" class="btn btn-teal">
+          <span id="compareBtnText">Run Comparison</span>
+          <span id="compareSpinner" class="vc-spinner" style="display:none;"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="compareError" class="vc-alert vc-alert-error" style="display:none;"></div>
+
+    <!-- Scenario Input Cards -->
+    <div id="scenarioGrid" class="vc-grid-2" style="gap:18px;"></div>
+
+    <!-- Comparison Results -->
+    <div id="compareResultsSection" style="display:none;flex-direction:column;gap:20px;">
+      <div class="vc-grid-2" style="gap:20px;align-items:stretch;">
+        <div class="vc-card vc-card-pad">
+          <h3 class="vc-card-title" style="margin-bottom:4px;">Estimated Annual Premium Comparison</h3>
+          <p class="vc-card-subtitle" style="margin-bottom:14px;">Point estimate in Indian Rupees (₹) across evaluated scenarios</p>
+          <div style="position:relative;height:280px;">
+            <canvas id="compareChart"></canvas>
+          </div>
+        </div>
+
+        <div class="vc-card">
+          <div class="vc-card-header">
+            <div>
+              <h3 class="vc-card-title">Quantitative Delta Matrix</h3>
+              <p class="vc-card-subtitle">Differences measured relative to Scenario 1</p>
+            </div>
+          </div>
+          <div class="vc-table-wrap">
+            <table class="vc-table" id="compareTable">
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Annual Estimate</th>
+                  <th>Delta vs. #1</th>
+                  <th>Tier</th>
+                  <th>Report</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const baseScenario = {
+    label: "Baseline Profile",
+    age: params.get("age") || "38",
+    sex: params.get("sex") || "male",
+    bmi: params.get("bmi") || "31.2",
+    children: params.get("children") || "1",
+    smoker: params.get("smoker") || "yes",
+    region: params.get("region") || "southeast",
+  };
+  const altScenario = {
+    label: baseScenario.smoker === "yes" ? "Non-Smoker Alternative" : "Smoker Comparison",
+    age: baseScenario.age,
+    sex: baseScenario.sex,
+    bmi: Number(baseScenario.bmi) > 25 ? "23.5" : baseScenario.bmi,
+    children: baseScenario.children,
+    smoker: baseScenario.smoker === "yes" ? "no" : "yes",
+    region: baseScenario.region,
+  };
+
+  let scenarios = [baseScenario, altScenario];
+  let compareChart = null;
+
+  const grid = document.getElementById("scenarioGrid");
+  const countLabel = document.getElementById("scenarioCountLabel");
+  const addBtn = document.getElementById("addScenarioBtn");
+  const runBtn = document.getElementById("runCompareBtn");
+  const errBox = document.getElementById("compareError");
+
+  function renderCards() {
+    countLabel.textContent = String(scenarios.length);
+    addBtn.disabled = scenarios.length >= 4;
+    grid.innerHTML = scenarios
+      .map(
+        (sc, idx) => `
+      <div class="vc-card vc-card-pad" data-idx="${idx}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+          <input type="text" class="vc-input sc-field" data-field="label" value="${window.Vericover.escapeHtml(sc.label)}"
+                 style="font-weight:700;height:36px;max-width:240px;" aria-label="Scenario label">
+          ${scenarios.length > 2 ? `<button type="button" class="btn btn-ghost btn-sm remove-sc-btn" data-idx="${idx}" style="color:#B91C1C;">Remove</button>` : `<span class="vc-badge vc-badge-navy">Scenario ${idx + 1}</span>`}
+        </div>
+        <div class="vc-grid-3" style="gap:12px;">
+          <div class="vc-field">
+            <label class="vc-label">Age</label>
+            <input type="number" class="vc-input sc-field" data-field="age" min="18" max="100" value="${window.Vericover.escapeHtml(sc.age)}">
+          </div>
+          <div class="vc-field">
+            <label class="vc-label">Gender</label>
+            <select class="vc-select sc-field" data-field="sex">
+              <option value="female" ${sc.sex === "female" ? "selected" : ""}>Female</option>
+              <option value="male" ${sc.sex === "male" ? "selected" : ""}>Male</option>
+            </select>
+          </div>
+          <div class="vc-field">
+            <label class="vc-label">BMI</label>
+            <input type="number" class="vc-input sc-field" data-field="bmi" min="12" max="65" step="0.1" value="${window.Vericover.escapeHtml(sc.bmi)}">
+          </div>
+          <div class="vc-field">
+            <label class="vc-label">Smoking</label>
+            <select class="vc-select sc-field" data-field="smoker">
+              <option value="no" ${sc.smoker === "no" ? "selected" : ""}>Non-Smoker</option>
+              <option value="yes" ${sc.smoker === "yes" ? "selected" : ""}>Smoker</option>
+            </select>
+          </div>
+          <div class="vc-field">
+            <label class="vc-label">Dependents</label>
+            <input type="number" class="vc-input sc-field" data-field="children" min="0" max="10" value="${window.Vericover.escapeHtml(sc.children)}">
+          </div>
+          <div class="vc-field">
+            <label class="vc-label">Region</label>
+            <select class="vc-select sc-field" data-field="region">
+              <option value="southwest" ${sc.region === "southwest" ? "selected" : ""}>Southwest</option>
+              <option value="southeast" ${sc.region === "southeast" ? "selected" : ""}>Southeast</option>
+              <option value="northwest" ${sc.region === "northwest" ? "selected" : ""}>Northwest</option>
+              <option value="northeast" ${sc.region === "northeast" ? "selected" : ""}>Northeast</option>
+            </select>
+          </div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    grid.querySelectorAll(".sc-field").forEach((el) => {
+      el.addEventListener("input", () => {
+        const card = el.closest("[data-idx]");
+        const idx = Number(card.dataset.idx);
+        scenarios[idx][el.dataset.field] = el.value;
+      });
+    });
+
+    grid.querySelectorAll(".remove-sc-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        scenarios.splice(Number(btn.dataset.idx), 1);
+        renderCards();
+      });
+    });
+  }
+
+  addBtn.addEventListener("click", () => {
+    if (scenarios.length >= 4) return;
+    const prev = scenarios[scenarios.length - 1];
+    scenarios.push({
+      ...prev,
+      label: `Scenario ${scenarios.length + 1}`,
+    });
+    renderCards();
+  });
+
+  async function runComparison() {
+    errBox.style.display = "none";
+    runBtn.disabled = true;
+    document.getElementById("compareBtnText").textContent = "Comparing...";
+    document.getElementById("compareSpinner").style.display = "inline-block";
+
+    try {
+      const res = await fetch("/api/compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenarios }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        errBox.textContent = data.error || "Unable to compare scenarios.";
+        errBox.style.display = "flex";
+        return;
+      }
+
+      const sec = document.getElementById("compareResultsSection");
+      sec.style.display = "flex";
+
+      const tbody = document.querySelector("#compareTable tbody");
+      tbody.innerHTML = data.scenarios
+        .map((sc, i) => {
+          const deltaHtml =
+            i === 0
+              ? '<span style="color:var(--slate);">Reference</span>'
+              : `<span class="mono" style="font-weight:600;color:${sc.delta_vs_first > 0 ? "#92400E" : sc.delta_vs_first < 0 ? "var(--teal-dark)" : "var(--slate)"};">${sc.delta_vs_first >= 0 ? "+" : "-"}${window.Vericover.formatINR(Math.abs(sc.delta_vs_first))} (${sc.delta_pct_vs_first >= 0 ? "+" : ""}${sc.delta_pct_vs_first}%)</span>`;
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:600;color:var(--navy-midnight);">${window.Vericover.escapeHtml(sc.label)}</div>
+                <div style="font-size:0.76rem;color:var(--slate);">Age ${sc.input.age}, BMI ${sc.input.bmi}, ${sc.display_input.smoker}</div>
+              </td>
+              <td>
+                <div class="mono" style="font-weight:700;color:var(--navy-midnight);">${window.Vericover.escapeHtml(sc.formatted_premium)}</div>
+                <div style="font-size:0.75rem;color:var(--slate);">${window.Vericover.escapeHtml(sc.formatted_monthly)} / mo</div>
+              </td>
+              <td>${deltaHtml}</td>
+              <td><span class="vc-badge vc-badge-${sc.risk_code}">${window.Vericover.escapeHtml(sc.risk_tier)}</span></td>
+              <td><button type="button" class="btn btn-secondary btn-sm pdf-sc-btn" data-idx="${i}">PDF</button></td>
+            </tr>`;
+        })
+        .join("");
+
+      tbody.querySelectorAll(".pdf-sc-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.idx);
+          await window.Vericover.downloadLiveReport(scenarios[idx]);
+        });
+      });
+
+      const ctx = document.getElementById("compareChart").getContext("2d");
+      if (compareChart) compareChart.destroy();
+      compareChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: data.scenarios.map((s) => s.label),
+          datasets: [
+            {
+              label: "Estimated Annual Premium (₹)",
+              data: data.scenarios.map((s) => s.predicted_premium),
+              backgroundColor: data.scenarios.map((_, i) => (i === 0 ? "#142B4A" : "#168C8C")),
+              borderRadius: 6,
+              maxBarThickness: 56,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => " " + window.Vericover.formatINR(c.parsed.y),
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: (val) => "₹" + Number(val).toLocaleString("en-IN"),
+              },
+              grid: { color: "#E2E8F0" },
+            },
+            x: {
+              grid: { display: false },
+            },
+          },
+        },
+      });
+    } catch (_err) {
+      errBox.textContent = "Network error while comparing scenarios.";
+      errBox.style.display = "flex";
+    } finally {
+      runBtn.disabled = false;
+      document.getElementById("compareBtnText").textContent = "Run Comparison";
+      document.getElementById("compareSpinner").style.display = "none";
+    }
+  }
+
+  runBtn.addEventListener("click", runComparison);
+  renderCards();
+  runComparison();
+});
+</script>
+{% endblock %}

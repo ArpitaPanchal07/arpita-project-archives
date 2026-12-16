@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Vericover | Insurance Premium Prediction Platform{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="vc-header" id="vcHeader">
+    <div class="vc-container vc-nav-inner">
+      <a href="{{ url_for('landing') }}" class="vc-brand">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#142B4A"/>
+          <path d="M14 5.5L21 8.5V14.2C21 18.4 17.9 21.8 14 23C10.1 21.8 7 18.4 7 14.2V8.5L14 5.5Z" stroke="#168C8C" stroke-width="1.8" fill="rgba(22,140,140,0.16)"/>
+          <path d="M11 14.2L13.1 16.3L17.3 11.8" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Vericover</span>
+        <span class="vc-brand-sub">Actuarial ML</span>
+      </a>
+
+      <ul class="vc-nav-links" id="vcNavLinks">
+        <li><a href="{{ url_for('landing') }}" class="vc-nav-link {% if active_page == 'home' %}active{% endif %}">Overview</a></li>
+        <li><a href="{{ url_for('calculator') }}" class="vc-nav-link {% if active_page == 'calculator' %}active{% endif %}">Premium Calculator</a></li>
+        <li><a href="{{ url_for('compare_page') }}" class="vc-nav-link {% if active_page == 'compare' %}active{% endif %}">Scenario Compare</a></li>
+        <li><a href="{{ url_for('dashboard') }}" class="vc-nav-link {% if active_page == 'dashboard' %}active{% endif %}">Analytics</a></li>
+        <li><a href="{{ url_for('methodology') }}" class="vc-nav-link {% if active_page == 'methodology' %}active{% endif %}">Model &amp; Methodology</a></li>
+      </ul>
+
+      <div class="vc-nav-actions">
+        <a href="{{ url_for('calculator') }}" class="btn btn-primary btn-sm">Calculate Your Premium</a>
+      </div>
+
+      <button class="vc-mobile-toggle" id="vcMobileToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="vc-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="vc-footer">
+    <div class="vc-container">
+      <div class="vc-footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#FFFFFF;font-weight:700;font-size:1rem;">
+            Vericover Actuarial Intelligence
+          </div>
+          <p style="margin:0;color:#94A3B8;max-width:420px;line-height:1.6;">
+            Unified machine learning insurance premium estimation platform built on a leak-free Random Forest regression pipeline evaluated across {{ metadata.cleaning_summary.cleaned_rows if metadata else '33,174' }} cleaned historical policy records.
+          </p>
+        </div>
+        <div>
+          <div style="color:#FFFFFF;font-weight:600;margin-bottom:10px;">Platform</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <a href="{{ url_for('calculator') }}">Premium Calculator</a>
+            <a href="{{ url_for('compare_page') }}">Scenario Comparison</a>
+            <a href="{{ url_for('dashboard') }}">Analytics Dashboard</a>
+          </div>
+        </div>
+        <div>
+          <div style="color:#FFFFFF;font-weight:600;margin-bottom:10px;">Governance</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <a href="{{ url_for('methodology') }}">Model Benchmarks</a>
+            <a href="{{ url_for('methodology') }}#pipeline">Preprocessing Pipeline</a>
+            <a href="{{ url_for('methodology') }}#limitations">Limitations &amp; Disclosure</a>
+          </div>
+        </div>
+      </div>
+      <div class="vc-footer-bottom">
+        <span>Estimates are produced by a trained ML regression model for analytical evaluation and are not official insurance quotations.</span>
+        <span>Engine: {{ metadata.selected_model if metadata else 'Random Forest' }} (Test R² = {{ metadata.selected_metrics.r2_score if metadata else '0.9805' }})</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
