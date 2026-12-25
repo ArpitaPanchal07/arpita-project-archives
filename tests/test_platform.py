@@ -14,7 +14,7 @@ from app import app
 from services.db_service import clear_predictions, get_prediction
 
 
-class VericoverPlatformTests(unittest.TestCase):
+class InsurixPlatformTests(unittest.TestCase):
     def setUp(self) -> None:
         app.config["TESTING"] = True
         self.client = app.test_client()
@@ -24,20 +24,35 @@ class VericoverPlatformTests(unittest.TestCase):
         clear_predictions()
 
     def test_all_pages_render_ok(self) -> None:
-        for path, expected_text in [
-            ("/", b"Calculate Your Premium"),
+        customer_pages = [
+            ("/", b"Insurance, Made"),
             ("/calculator", b"Insurance Premium Calculator"),
-            ("/compare", b"Side-by-Side Scenario Comparison"),
+            ("/compare", b"Compare Insurance Profiles"),
             ("/dashboard", b"Prediction Analytics"),
-            ("/methodology", b"Algorithm Benchmark Comparison"),
-        ]:
+        ]
+        for path, expected_text in customer_pages:
             resp = self.client.get(path)
             self.assertEqual(resp.status_code, 200, f"Failed page {path}")
             self.assertIn(expected_text, resp.data)
-            # Ensure no algorithm dropdown leaked onto customer calculator
-            if path == "/calculator":
-                self.assertNotIn(b"K-Nearest Neighbors", resp.data)
-                self.assertNotIn(b"Select Algorithm", resp.data)
+            self.assertIn(b"INSURIX", resp.data)
+            # Ensure zero ML technical leakage on customer-facing pages
+            for forbidden in [
+                b"Random Forest",
+                b"R\xc2\xb2",
+                b"0.9805",
+                b"K-Nearest Neighbors",
+                b"Select Algorithm",
+                b"RMSE",
+                b"SQLite",
+            ]:
+                self.assertNotIn(forbidden, resp.data, f"Unexpected {forbidden!r} on {path}")
+
+        # Methodology retains technical evaluation details
+        meth = self.client.get("/methodology")
+        self.assertEqual(meth.status_code, 200)
+        self.assertIn(b"Algorithm Benchmark Comparison", meth.data)
+        self.assertIn(b"Random Forest", meth.data)
+        self.assertIn(b"0.9805", meth.data)
 
     def test_health_endpoint(self) -> None:
         resp = self.client.get("/api/health")
@@ -55,6 +70,7 @@ class VericoverPlatformTests(unittest.TestCase):
 
     def test_predict_api_valid_and_persistence(self) -> None:
         non_smoker = {
+            "full_name": "Ananya Verma",
             "age": 34,
             "sex": "female",
             "bmi": 23.2,
@@ -63,6 +79,7 @@ class VericoverPlatformTests(unittest.TestCase):
             "region": "southwest",
         }
         smoker = {
+            "full_name": "Rohan Kulkarni",
             "age": 34,
             "sex": "female",
             "bmi": 32.5,
@@ -79,6 +96,7 @@ class VericoverPlatformTests(unittest.TestCase):
         d2 = r2.get_json()
         self.assertTrue(d1["success"])
         self.assertTrue(d2["success"])
+        self.assertEqual(d1["result"]["display_input"]["full_name"], "Ananya Verma")
 
         p1 = d1["result"]["predicted_premium"]
         p2 = d2["result"]["predicted_premium"]
@@ -92,6 +110,7 @@ class VericoverPlatformTests(unittest.TestCase):
         pid = d1["prediction_id"]
         saved = get_prediction(pid)
         self.assertIsNotNone(saved)
+        self.assertEqual(saved["full_name"], "Ananya Verma")
         pdf_resp = self.client.get(f"/api/report/{pid}")
         self.assertEqual(pdf_resp.status_code, 200)
         self.assertEqual(pdf_resp.mimetype, "application/pdf")
@@ -116,6 +135,7 @@ class VericoverPlatformTests(unittest.TestCase):
 
     def test_validation_rejects_invalid_inputs(self) -> None:
         bad_cases = [
+            {"full_name": "", "age": 30, "sex": "male", "bmi": 24, "children": 0, "smoker": "no", "region": "southwest"},
             {"age": -5, "sex": "male", "bmi": 24, "children": 0, "smoker": "no", "region": "southwest"},
             {"age": 12, "sex": "male", "bmi": 24, "children": 0, "smoker": "no", "region": "southwest"},
             {"age": 30, "sex": "male", "bmi": -2, "children": 0, "smoker": "no", "region": "southwest"},
@@ -130,27 +150,35 @@ class VericoverPlatformTests(unittest.TestCase):
             self.assertTrue(data["field_errors"])
 
     def test_compare_and_live_pdf_and_delete(self) -> None:
-        comp_resp = self.client.post(
-            "/api/compare",
-            json={
-                "scenarios": [
-                    {"label": "Current", "age": 42, "sex": "male", "bmi": 31.0, "children": 1, "smoker": "yes", "region": "southeast"},
-                    {"label": "Quit Smoking", "age": 42, "sex": "male", "bmi": 24.0, "children": 1, "smoker": "no", "region": "southeast"},
-                ]
-            },
-        )
+        comp_payload = {
+            "mode": "profiles",
+            "scenarios": [
+                {"label": "Arpita", "age": 21, "sex": "female", "bmi": 18.0, "children": 0, "smoker": "no", "region": "northwest"},
+                {"label": "Anisha", "age": 35, "sex": "female", "bmi": 29.5, "children": 1, "smoker": "yes", "region": "southeast"},
+            ],
+        }
+        comp_resp = self.client.post("/api/compare", json=comp_payload)
         self.assertEqual(comp_resp.status_code, 200)
         cdata = comp_resp.get_json()
         self.assertEqual(len(cdata["scenarios"]), 2)
-        self.assertLess(cdata["scenarios"][1]["delta_vs_first"], -10000)
+        self.assertEqual(cdata["summary"]["lowest_label"], "Arpita")
+        self.assertEqual(cdata["summary"]["highest_label"], "Anisha")
+        self.assertGreater(cdata["summary"]["spread_amount"], 10000)
 
-        # Live PDF without saving to DB
+        # Comparison PDF report (side-by-side Arpita vs Anisha)
+        cmp_pdf_resp = self.client.post("/api/compare/report", json=comp_payload)
+        self.assertEqual(cmp_pdf_resp.status_code, 200)
+        self.assertEqual(cmp_pdf_resp.mimetype, "application/pdf")
+        self.assertTrue(cmp_pdf_resp.data.startswith(b"%PDF-"))
+
+        # Live PDF without saving to DB (and ensure no #CUSTOM report ID)
         pdf_resp = self.client.post(
             "/api/report",
-            json={"age": 42, "sex": "male", "bmi": 24.0, "children": 1, "smoker": "no", "region": "southeast"},
+            json={"full_name": "Arpita", "age": 42, "sex": "male", "bmi": 24.0, "children": 1, "smoker": "no", "region": "southeast"},
         )
         self.assertEqual(pdf_resp.status_code, 200)
         self.assertTrue(pdf_resp.data.startswith(b"%PDF-"))
+        self.assertNotIn(b"#CUSTOM", pdf_resp.data)
 
         # Check predictions API + delete
         r_pred = self.client.post(

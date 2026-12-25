@@ -19,7 +19,7 @@ def _get_conn():
 
 
 def init_db() -> None:
-    """Create the predictions table if it does not already exist."""
+    """Create the predictions table if missing and migrate columns safely."""
     with _get_conn() as conn:
         with conn:
             conn.execute(
@@ -27,6 +27,7 @@ def init_db() -> None:
                 CREATE TABLE IF NOT EXISTS predictions (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     created_at TEXT NOT NULL,
+                    full_name TEXT NOT NULL DEFAULT 'Valued Applicant',
                     age INTEGER NOT NULL,
                     sex TEXT NOT NULL,
                     bmi REAL NOT NULL,
@@ -43,6 +44,14 @@ def init_db() -> None:
                 )
                 """
             )
+            cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(predictions)").fetchall()
+            }
+            if "full_name" not in cols:
+                conn.execute(
+                    "ALTER TABLE predictions ADD COLUMN full_name TEXT NOT NULL DEFAULT 'Valued Applicant'"
+                )
 
 
 def save_prediction(payload: dict[str, Any]) -> int:
@@ -50,18 +59,21 @@ def save_prediction(payload: dict[str, Any]) -> int:
     init_db()
     created_at = datetime.now(timezone.utc).isoformat()
     inp = payload["input"]
+    disp = payload.get("display_input", {})
+    full_name = str(disp.get("full_name") or inp.get("full_name") or "Valued Applicant").strip()[:80]
     with _get_conn() as conn:
         with conn:
             cur = conn.execute(
                 """
                 INSERT INTO predictions (
-                    created_at, age, sex, bmi, children, smoker, region,
+                    created_at, full_name, age, sex, bmi, children, smoker, region,
                     predicted_premium, range_low, range_high, dataset_percentile,
                     risk_tier, model_name, analysis_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     created_at,
+                    full_name,
                     int(inp["age"]),
                     str(inp["sex"]),
                     float(inp["bmi"]),

@@ -1,71 +1,107 @@
 {% extends "base.html" %}
-{% block title %}Scenario Compare | Vericover{% endblock %}
+{% block title %}Scenario Compare | INSURIX{% endblock %}
 
 {% block head_extra %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 {% endblock %}
 
 {% block content %}
-<section class="vc-page-head">
-  <div class="vc-container">
-    <div class="vc-eyebrow">Sensitivity Analysis</div>
-    <h1 class="vc-page-title">Side-by-Side Scenario Comparison</h1>
-    <p class="vc-page-desc">
-      Evaluate up to four hypothetical insurance profiles simultaneously to quantify how lifestyle, BMI, age, or family changes affect the Random Forest premium estimate.
+<section class="ix-page-head">
+  <div class="ix-ambient-bg" aria-hidden="true"></div>
+  <div class="ix-container">
+    <div class="ix-eyebrow ix-eyebrow-champagne">Side-by-Side Comparison</div>
+    <h1 class="ix-page-title">Compare Insurance Profiles</h1>
+    <p class="ix-page-desc">
+      Choose how you want to compare: place two or more people side by side (e.g., Arpita vs. Anisha), or benchmark your own profile directly against a typical healthy benchmark.
     </p>
   </div>
 </section>
 
-<section class="vc-section-compact">
-  <div class="vc-container" style="display:flex;flex-direction:column;gap:24px;">
+<section class="ix-section-compact ix-band-ivory">
+  <div class="ix-container" style="display:flex;flex-direction:column;gap:24px;">
 
-    <!-- Controls Bar -->
-    <div class="vc-card vc-card-pad" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
-      <div>
-        <h2 class="vc-card-title">Scenario Profiles (<span id="scenarioCountLabel">2</span> of 4)</h2>
-        <p class="vc-card-subtitle">Adjust parameters in each column and click Run Comparison. Comparisons are not saved to prediction history.</p>
+    <!-- Comparison Mode Switcher + Actions -->
+    <div class="ix-panel ix-panel-pad" style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;">
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <span class="mono" style="font-size:0.71rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">
+          Comparison Mode
+        </span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="modeProfilesBtn" class="btn btn-dark btn-sm">
+            Compare Custom Profiles (<span id="scenarioCountLabel">2</span> of 4)
+          </button>
+          <button type="button" id="modeBenchmarkBtn" class="btn btn-outline-dark btn-sm">
+            Compare vs. Standard Benchmark
+          </button>
+        </div>
+        <p id="modeDescription" class="ix-panel-sub" style="margin-top:4px;">
+          Enter details for two or more people (e.g., Arpita and Anisha) to compare their estimated premiums side by side.
+        </p>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="button" id="addScenarioBtn" class="btn btn-secondary">+ Add Scenario</button>
-        <button type="button" id="runCompareBtn" class="btn btn-teal">
-          <span id="compareBtnText">Run Comparison</span>
-          <span id="compareSpinner" class="vc-spinner" style="display:none;"></span>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="addScenarioBtn" class="btn btn-outline-dark">
+          <i data-lucide="plus" style="width:15px;height:15px;"></i>
+          Add Profile
+        </button>
+        <button type="button" id="resetBenchmarkBtn" class="btn btn-outline-dark" style="display:none;">
+          Reset Benchmark
+        </button>
+        <button type="button" id="runCompareBtn" class="btn btn-accent">
+          <span id="compareBtnText">Compare Estimates</span>
+          <span id="compareSpinner" class="ix-spinner" style="display:none;"></span>
         </button>
       </div>
     </div>
 
-    <div id="compareError" class="vc-alert vc-alert-error" style="display:none;"></div>
+    <div id="compareError" class="ix-alert ix-alert-error" style="display:none;"></div>
 
-    <!-- Scenario Input Cards -->
-    <div id="scenarioGrid" class="vc-grid-2" style="gap:18px;"></div>
+    <!-- Input Cards -->
+    <div id="scenarioGrid" class="ix-grid-2" style="gap:18px;"></div>
 
-    <!-- Comparison Results -->
-    <div id="compareResultsSection" style="display:none;flex-direction:column;gap:20px;">
-      <div class="vc-grid-2" style="gap:20px;align-items:stretch;">
-        <div class="vc-card vc-card-pad">
-          <h3 class="vc-card-title" style="margin-bottom:4px;">Estimated Annual Premium Comparison</h3>
-          <p class="vc-card-subtitle" style="margin-bottom:14px;">Point estimate in Indian Rupees (₹) across evaluated scenarios</p>
-          <div style="position:relative;height:280px;">
+    <!-- Results Section -->
+    <div id="compareResultsSection" style="display:none;flex-direction:column;gap:22px;">
+
+      <!-- Clear Plain-English Summary Banner -->
+      <div class="ix-panel-dark ix-panel-pad" style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-left:4px solid var(--orange);">
+        <div style="max-width:740px;">
+          <div class="mono" style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.09em;color:var(--champagne-warm);margin-bottom:4px;">
+            Comparison Outcome
+          </div>
+          <div id="compareHeadline" class="ix-display" style="font-size:1.35rem;font-weight:700;color:var(--ivory-bright);margin-bottom:4px;"></div>
+          <p id="compareSubtext" style="margin:0;font-size:0.9rem;color:#C9C7BD;"></p>
+        </div>
+        <button type="button" id="downloadComparePdfBtn" class="btn btn-accent">
+          <i data-lucide="download" style="width:15px;height:15px;"></i>
+          Download Comparison PDF
+        </button>
+      </div>
+
+      <div class="ix-grid-2" style="gap:20px;align-items:stretch;">
+        <div class="ix-panel ix-panel-pad">
+          <h3 class="ix-panel-title" style="margin-bottom:3px;">Estimated Annual Premium Comparison</h3>
+          <p class="ix-panel-sub" style="margin-bottom:14px;">Projected annual cost in Indian Rupees (₹) for each profile</p>
+          <div style="position:relative;height:290px;">
             <canvas id="compareChart"></canvas>
           </div>
         </div>
 
-        <div class="vc-card">
-          <div class="vc-card-header">
+        <div class="ix-panel">
+          <div class="ix-panel-head">
             <div>
-              <h3 class="vc-card-title">Quantitative Delta Matrix</h3>
-              <p class="vc-card-subtitle">Differences measured relative to Scenario 1</p>
+              <h3 class="ix-panel-title">Side-by-Side Comparison Summary</h3>
+              <p id="tableCompareSubtitle" class="ix-panel-sub">Difference measured relative to the first profile</p>
             </div>
           </div>
-          <div class="vc-table-wrap">
-            <table class="vc-table" id="compareTable">
+          <div class="ix-table-wrap">
+            <table class="ix-table" id="compareTable">
               <thead>
                 <tr>
-                  <th>Scenario</th>
+                  <th>Profile / Name</th>
                   <th>Annual Estimate</th>
-                  <th>Delta vs. #1</th>
-                  <th>Tier</th>
-                  <th>Report</th>
+                  <th id="deltaColHeader">Difference</th>
+                  <th>Cost Tier</th>
+                  <th>Single PDF</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -73,6 +109,7 @@
           </div>
         </div>
       </div>
+
     </div>
 
   </div>
@@ -83,76 +120,169 @@
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(window.location.search);
-  const baseScenario = {
-    label: "Baseline Profile",
-    age: params.get("age") || "38",
-    sex: params.get("sex") || "male",
-    bmi: params.get("bmi") || "31.2",
-    children: params.get("children") || "1",
-    smoker: params.get("smoker") || "yes",
-    region: params.get("region") || "southeast",
-  };
-  const altScenario = {
-    label: baseScenario.smoker === "yes" ? "Non-Smoker Alternative" : "Smoker Comparison",
-    age: baseScenario.age,
-    sex: baseScenario.sex,
-    bmi: Number(baseScenario.bmi) > 25 ? "23.5" : baseScenario.bmi,
-    children: baseScenario.children,
-    smoker: baseScenario.smoker === "yes" ? "no" : "yes",
-    region: baseScenario.region,
-  };
+  const hasPrefill = params.has("age") || params.has("bmi");
 
-  let scenarios = [baseScenario, altScenario];
+  const defaultBenchmark = () => ({
+    label: "Standard Benchmark",
+    age: "40",
+    sex: "female",
+    bmi: "23.5",
+    children: "1",
+    smoker: "no",
+    region: "southeast",
+    isBenchmark: true,
+  });
+
+  const customProfiles = [
+    {
+      label: params.get("full_name") || "Arpita",
+      age: params.get("age") || "21",
+      sex: params.get("sex") || "female",
+      bmi: params.get("bmi") || "18.0",
+      children: params.get("children") || "0",
+      smoker: params.get("smoker") || "no",
+      region: params.get("region") || "northwest",
+    },
+    {
+      label: hasPrefill ? "Alternative Profile" : "Anisha",
+      age: hasPrefill ? (params.get("age") || "28") : "35",
+      sex: hasPrefill ? (params.get("sex") || "female") : "female",
+      bmi: hasPrefill ? (Number(params.get("bmi")) > 25 ? "23.5" : "29.5") : "29.5",
+      children: hasPrefill ? (params.get("children") || "0") : "1",
+      smoker: hasPrefill ? (params.get("smoker") === "yes" ? "no" : "yes") : "yes",
+      region: params.get("region") || "southeast",
+    },
+  ];
+
+  const benchmarkPair = [
+    defaultBenchmark(),
+    {
+      label: params.get("full_name") || "Your Profile",
+      age: params.get("age") || "28",
+      sex: params.get("sex") || "female",
+      bmi: params.get("bmi") || "24.5",
+      children: params.get("children") || "0",
+      smoker: params.get("smoker") || "no",
+      region: params.get("region") || "northwest",
+    },
+  ];
+
+  let activeMode = "profiles"; // "profiles" | "benchmark"
+  let scenarios = customProfiles;
   let compareChart = null;
 
   const grid = document.getElementById("scenarioGrid");
   const countLabel = document.getElementById("scenarioCountLabel");
+  const modeProfilesBtn = document.getElementById("modeProfilesBtn");
+  const modeBenchmarkBtn = document.getElementById("modeBenchmarkBtn");
+  const modeDesc = document.getElementById("modeDescription");
   const addBtn = document.getElementById("addScenarioBtn");
+  const resetBenchBtn = document.getElementById("resetBenchmarkBtn");
   const runBtn = document.getElementById("runCompareBtn");
   const errBox = document.getElementById("compareError");
+  const dlCompareBtn = document.getElementById("downloadComparePdfBtn");
+
+  function setMode(mode) {
+    activeMode = mode;
+    if (mode === "benchmark") {
+      scenarios = benchmarkPair;
+      modeProfilesBtn.className = "btn btn-outline-dark btn-sm";
+      modeBenchmarkBtn.className = "btn btn-dark btn-sm";
+      modeDesc.textContent =
+        "Left side holds the Standard Healthy Benchmark (Age 40, BMI 23.5, Non-Smoker, 1 dependent). Enter your own profile on the right to see how you compare.";
+      addBtn.style.display = "none";
+      resetBenchBtn.style.display = "inline-flex";
+      document.getElementById("deltaColHeader").textContent = "vs. Benchmark";
+      document.getElementById("tableCompareSubtitle").textContent = "Difference relative to the Standard Benchmark";
+    } else {
+      scenarios = customProfiles;
+      modeProfilesBtn.className = "btn btn-dark btn-sm";
+      modeBenchmarkBtn.className = "btn btn-outline-dark btn-sm";
+      modeDesc.textContent =
+        "Enter details for two or more people (e.g., Arpita and Anisha) to compare their estimated premiums side by side.";
+      addBtn.style.display = "inline-flex";
+      resetBenchBtn.style.display = "none";
+      document.getElementById("deltaColHeader").textContent = "Difference";
+      document.getElementById("tableCompareSubtitle").textContent = "Difference relative to the first profile";
+    }
+    renderCards();
+    runComparison();
+  }
 
   function renderCards() {
-    countLabel.textContent = String(scenarios.length);
+    countLabel.textContent = String(customProfiles.length);
     addBtn.disabled = scenarios.length >= 4;
+    const accentColors = ["#D96B35", "#8E7185", "#C98266", "#D8B98C"];
+
     grid.innerHTML = scenarios
-      .map(
-        (sc, idx) => `
-      <div class="vc-card vc-card-pad" data-idx="${idx}">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-          <input type="text" class="vc-input sc-field" data-field="label" value="${window.Vericover.escapeHtml(sc.label)}"
-                 style="font-weight:700;height:36px;max-width:240px;" aria-label="Scenario label">
-          ${scenarios.length > 2 ? `<button type="button" class="btn btn-ghost btn-sm remove-sc-btn" data-idx="${idx}" style="color:#B91C1C;">Remove</button>` : `<span class="vc-badge vc-badge-navy">Scenario ${idx + 1}</span>`}
-        </div>
-        <div class="vc-grid-3" style="gap:12px;">
-          <div class="vc-field">
-            <label class="vc-label">Age</label>
-            <input type="number" class="vc-input sc-field" data-field="age" min="18" max="100" value="${window.Vericover.escapeHtml(sc.age)}">
+      .map((sc, idx) => {
+        const isBenchCard = activeMode === "benchmark" && idx === 0;
+        const badgeText = isBenchCard
+          ? "Standard Benchmark (Default)"
+          : activeMode === "benchmark"
+          ? "Your Profile"
+          : `Profile ${idx + 1}`;
+        const badgeCls = isBenchCard ? "ix-badge-sage" : "ix-badge-champagne";
+
+        const canRemove = activeMode === "profiles" && scenarios.length > 2;
+
+        return `
+      <div class="ix-panel ix-panel-pad" data-idx="${idx}" style="position:relative;border-top:3px solid ${isBenchCard ? "var(--sage-dark)" : accentColors[idx % accentColors.length]};">
+        ${canRemove ? `
+          <button type="button" class="remove-sc-btn" data-idx="${idx}"
+                  title="Remove ${window.Insurix.escapeHtml(sc.label)}"
+                  aria-label="Remove ${window.Insurix.escapeHtml(sc.label)}"
+                  style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:6px;border:1px solid var(--border-light);background:var(--ivory);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.16s ease;"
+                  onmouseover="this.style.background='#F9DFDC';this.style.borderColor='#E8B4AE';this.style.color='#8E231B';"
+                  onmouseout="this.style.background='var(--ivory)';this.style.borderColor='var(--border-light)';this.style.color='var(--muted)';">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>` : ""}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;${canRemove ? "padding-right:38px;" : ""}">
+          <div style="flex:1;min-width:170px;">
+            <label style="display:block;font-size:0.72rem;font-weight:600;color:var(--muted);margin-bottom:4px;">
+              ${isBenchCard ? "Benchmark Label" : "Person / Profile Name"}
+            </label>
+            <input type="text" class="ix-input sc-field" data-field="label" value="${window.Insurix.escapeHtml(sc.label)}"
+                   style="font-weight:700;height:38px;" placeholder="e.g. Arpita" aria-label="Profile name">
           </div>
-          <div class="vc-field">
-            <label class="vc-label">Gender</label>
-            <select class="vc-select sc-field" data-field="sex">
+          <div style="display:flex;align-items:center;gap:8px;padding-top:18px;">
+            <span class="ix-badge ${badgeCls}">${badgeText}</span>
+          </div>
+        </div>
+        ${isBenchCard ? `<p style="margin:0 0 12px;font-size:0.78rem;color:var(--sage-dark);">Pre-filled with a typical healthy reference profile (you can adjust or reset anytime).</p>` : ""}
+        <div class="ix-grid-3" style="gap:12px;">
+          <div class="ix-field">
+            <label class="ix-label">Age</label>
+            <input type="number" class="ix-input sc-field" data-field="age" min="18" max="100" value="${window.Insurix.escapeHtml(sc.age)}">
+          </div>
+          <div class="ix-field">
+            <label class="ix-label">Gender</label>
+            <select class="ix-select sc-field" data-field="sex">
               <option value="female" ${sc.sex === "female" ? "selected" : ""}>Female</option>
               <option value="male" ${sc.sex === "male" ? "selected" : ""}>Male</option>
             </select>
           </div>
-          <div class="vc-field">
-            <label class="vc-label">BMI</label>
-            <input type="number" class="vc-input sc-field" data-field="bmi" min="12" max="65" step="0.1" value="${window.Vericover.escapeHtml(sc.bmi)}">
+          <div class="ix-field">
+            <label class="ix-label">BMI</label>
+            <input type="number" class="ix-input sc-field" data-field="bmi" min="12" max="65" step="0.1" value="${window.Insurix.escapeHtml(sc.bmi)}">
           </div>
-          <div class="vc-field">
-            <label class="vc-label">Smoking</label>
-            <select class="vc-select sc-field" data-field="smoker">
+          <div class="ix-field">
+            <label class="ix-label">Smoking</label>
+            <select class="ix-select sc-field" data-field="smoker">
               <option value="no" ${sc.smoker === "no" ? "selected" : ""}>Non-Smoker</option>
               <option value="yes" ${sc.smoker === "yes" ? "selected" : ""}>Smoker</option>
             </select>
           </div>
-          <div class="vc-field">
-            <label class="vc-label">Dependents</label>
-            <input type="number" class="vc-input sc-field" data-field="children" min="0" max="10" value="${window.Vericover.escapeHtml(sc.children)}">
+          <div class="ix-field">
+            <label class="ix-label">Dependents</label>
+            <input type="number" class="ix-input sc-field" data-field="children" min="0" max="10" value="${window.Insurix.escapeHtml(sc.children)}">
           </div>
-          <div class="vc-field">
-            <label class="vc-label">Region</label>
-            <select class="vc-select sc-field" data-field="region">
+          <div class="ix-field">
+            <label class="ix-label">Region</label>
+            <select class="ix-select sc-field" data-field="region">
               <option value="southwest" ${sc.region === "southwest" ? "selected" : ""}>Southwest</option>
               <option value="southeast" ${sc.region === "southeast" ? "selected" : ""}>Southeast</option>
               <option value="northwest" ${sc.region === "northwest" ? "selected" : ""}>Northwest</option>
@@ -160,8 +290,8 @@ document.addEventListener("DOMContentLoaded", () => {
             </select>
           </div>
         </div>
-      </div>`
-      )
+      </div>`;
+      })
       .join("");
 
     grid.querySelectorAll(".sc-field").forEach((el) => {
@@ -174,18 +304,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
     grid.querySelectorAll(".remove-sc-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (scenarios.length <= 2) return;
         scenarios.splice(Number(btn.dataset.idx), 1);
         renderCards();
+        runComparison();
       });
     });
   }
 
+  modeProfilesBtn.addEventListener("click", () => setMode("profiles"));
+  modeBenchmarkBtn.addEventListener("click", () => setMode("benchmark"));
+
+  resetBenchBtn.addEventListener("click", () => {
+    benchmarkPair[0] = defaultBenchmark();
+    renderCards();
+    runComparison();
+  });
+
   addBtn.addEventListener("click", () => {
-    if (scenarios.length >= 4) return;
+    if (activeMode !== "profiles" || scenarios.length >= 4) return;
     const prev = scenarios[scenarios.length - 1];
     scenarios.push({
       ...prev,
-      label: `Scenario ${scenarios.length + 1}`,
+      label: `Profile ${scenarios.length + 1}`,
     });
     renderCards();
   });
@@ -204,7 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        errBox.textContent = data.error || "Unable to compare scenarios.";
+        errBox.textContent = data.error || "Unable to compare profiles.";
         errBox.style.display = "flex";
         return;
       }
@@ -212,26 +353,54 @@ document.addEventListener("DOMContentLoaded", () => {
       const sec = document.getElementById("compareResultsSection");
       sec.style.display = "flex";
 
+      // Update plain-English summary banner
+      const s = data.summary;
+      const headlineEl = document.getElementById("compareHeadline");
+      const subtextEl = document.getElementById("compareSubtext");
+      if (activeMode === "benchmark" && data.scenarios.length === 2) {
+        const bench = data.scenarios[0];
+        const user = data.scenarios[1];
+        const diff = user.delta_vs_first;
+        if (Math.abs(diff) < 1) {
+          headlineEl.textContent = `${user.label} matches the Standard Benchmark (${user.formatted_premium}/yr)`;
+          subtextEl.textContent = "Your estimated annual premium aligns directly with the typical healthy reference profile.";
+        } else if (diff > 0) {
+          headlineEl.textContent = `${user.label} is ${window.Insurix.formatINR(diff)}/yr (+${user.delta_pct_vs_first}%) higher than the Standard Benchmark`;
+          subtextEl.textContent = `${user.label}: ${user.formatted_premium}/yr (${user.formatted_monthly}/mo) vs. ${bench.label}: ${bench.formatted_premium}/yr (${bench.formatted_monthly}/mo).`;
+        } else {
+          headlineEl.textContent = `${user.label} is ${window.Insurix.formatINR(Math.abs(diff))}/yr (${user.delta_pct_vs_first}%) lower than the Standard Benchmark`;
+          subtextEl.textContent = `${user.label}: ${user.formatted_premium}/yr (${user.formatted_monthly}/mo) vs. ${bench.label}: ${bench.formatted_premium}/yr (${bench.formatted_monthly}/mo).`;
+        }
+      } else {
+        if (s.spread_amount < 1) {
+          headlineEl.textContent = `Equal Estimated Cost: ${window.Insurix.formatINR(s.lowest_premium)}/yr`;
+          subtextEl.textContent = "All compared profiles produce the same annual estimate.";
+        } else {
+          headlineEl.textContent = `${s.lowest_label} saves ${window.Insurix.formatINR(s.spread_amount)}/yr compared to ${s.highest_label}`;
+          subtextEl.textContent = `${s.lowest_label}: ${window.Insurix.formatINR(s.lowest_premium)}/yr vs. ${s.highest_label}: ${window.Insurix.formatINR(s.highest_premium)}/yr (${s.spread_pct}% higher).`;
+        }
+      }
+
       const tbody = document.querySelector("#compareTable tbody");
       tbody.innerHTML = data.scenarios
         .map((sc, i) => {
           const deltaHtml =
             i === 0
-              ? '<span style="color:var(--slate);">Reference</span>'
-              : `<span class="mono" style="font-weight:600;color:${sc.delta_vs_first > 0 ? "#92400E" : sc.delta_vs_first < 0 ? "var(--teal-dark)" : "var(--slate)"};">${sc.delta_vs_first >= 0 ? "+" : "-"}${window.Vericover.formatINR(Math.abs(sc.delta_vs_first))} (${sc.delta_pct_vs_first >= 0 ? "+" : ""}${sc.delta_pct_vs_first}%)</span>`;
+              ? `<span style="color:var(--muted);">${activeMode === "benchmark" ? "Benchmark" : "Base"}</span>`
+              : `<span class="mono" style="font-weight:600;color:${sc.delta_vs_first > 0 ? "var(--orange-hover)" : sc.delta_vs_first < 0 ? "var(--sage-dark)" : "var(--muted)"};">${sc.delta_vs_first >= 0 ? "+" : "-"}${window.Insurix.formatINR(Math.abs(sc.delta_vs_first))} (${sc.delta_pct_vs_first >= 0 ? "+" : ""}${sc.delta_pct_vs_first}%)</span>`;
           return `
             <tr>
               <td>
-                <div style="font-weight:600;color:var(--navy-midnight);">${window.Vericover.escapeHtml(sc.label)}</div>
-                <div style="font-size:0.76rem;color:var(--slate);">Age ${sc.input.age}, BMI ${sc.input.bmi}, ${sc.display_input.smoker}</div>
+                <div style="font-weight:700;color:var(--ink);">${window.Insurix.escapeHtml(sc.label)}</div>
+                <div style="font-size:0.75rem;color:var(--muted);">Age ${sc.input.age}, ${sc.display_input.gender}, BMI ${sc.input.bmi}, ${sc.display_input.smoker}</div>
               </td>
               <td>
-                <div class="mono" style="font-weight:700;color:var(--navy-midnight);">${window.Vericover.escapeHtml(sc.formatted_premium)}</div>
-                <div style="font-size:0.75rem;color:var(--slate);">${window.Vericover.escapeHtml(sc.formatted_monthly)} / mo</div>
+                <div class="mono" style="font-weight:700;color:var(--ink);">${window.Insurix.escapeHtml(sc.formatted_premium)}</div>
+                <div style="font-size:0.74rem;color:var(--muted);">${window.Insurix.escapeHtml(sc.formatted_monthly)} / mo</div>
               </td>
               <td>${deltaHtml}</td>
-              <td><span class="vc-badge vc-badge-${sc.risk_code}">${window.Vericover.escapeHtml(sc.risk_tier)}</span></td>
-              <td><button type="button" class="btn btn-secondary btn-sm pdf-sc-btn" data-idx="${i}">PDF</button></td>
+              <td><span class="ix-badge ix-badge-${sc.risk_code}">${window.Insurix.escapeHtml(sc.risk_tier)}</span></td>
+              <td><button type="button" class="btn btn-outline-dark btn-sm pdf-sc-btn" data-idx="${i}">PDF</button></td>
             </tr>`;
         })
         .join("");
@@ -239,64 +408,97 @@ document.addEventListener("DOMContentLoaded", () => {
       tbody.querySelectorAll(".pdf-sc-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const idx = Number(btn.dataset.idx);
-          await window.Vericover.downloadLiveReport(scenarios[idx]);
+          const scPayload = { ...scenarios[idx], full_name: scenarios[idx].label };
+          await window.Insurix.downloadLiveReport(scPayload);
         });
       });
 
+      const pal = window.Insurix.chartPalette;
+      const defaults = window.Insurix.chartDefaults();
+      const barColors =
+        activeMode === "benchmark"
+          ? [pal.mutedPlum, pal.burntOrange]
+          : [pal.burntOrange, pal.mutedPlum, pal.terracotta, pal.warmChampagne];
       const ctx = document.getElementById("compareChart").getContext("2d");
       if (compareChart) compareChart.destroy();
       compareChart = new Chart(ctx, {
         type: "bar",
         data: {
-          labels: data.scenarios.map((s) => s.label),
+          labels: data.scenarios.map((sc) => sc.label),
           datasets: [
             {
               label: "Estimated Annual Premium (₹)",
-              data: data.scenarios.map((s) => s.predicted_premium),
-              backgroundColor: data.scenarios.map((_, i) => (i === 0 ? "#142B4A" : "#168C8C")),
-              borderRadius: 6,
-              maxBarThickness: 56,
+              data: data.scenarios.map((sc) => sc.predicted_premium),
+              backgroundColor: data.scenarios.map((_, i) => barColors[i % barColors.length]),
+              hoverBackgroundColor: pal.burntOrange,
+              borderRadius: 5,
+              maxBarThickness: 58,
             },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: { duration: 480, easing: "easeOutQuart" },
           plugins: {
             legend: { display: false },
             tooltip: {
+              ...defaults.tooltip,
               callbacks: {
-                label: (c) => " " + window.Vericover.formatINR(c.parsed.y),
+                label: (c) => " Annual Estimate: " + window.Insurix.formatINR(c.parsed.y),
               },
             },
           },
           scales: {
             y: {
               beginAtZero: true,
-              ticks: {
-                callback: (val) => "₹" + Number(val).toLocaleString("en-IN"),
-              },
-              grid: { color: "#E2E8F0" },
+              title: { display: true, text: "Annual Premium (₹)", font: { size: 11, weight: "600" } },
+              ticks: { callback: (val) => "₹" + Number(val).toLocaleString("en-IN") },
+              grid: { color: pal.gridLine },
+              border: { display: false },
             },
-            x: {
-              grid: { display: false },
-            },
+            x: { grid: { display: false }, border: { display: false } },
           },
         },
       });
     } catch (_err) {
-      errBox.textContent = "Network error while comparing scenarios.";
+      errBox.textContent = "Network error while comparing profiles.";
       errBox.style.display = "flex";
     } finally {
       runBtn.disabled = false;
-      document.getElementById("compareBtnText").textContent = "Run Comparison";
+      document.getElementById("compareBtnText").textContent = "Compare Estimates";
       document.getElementById("compareSpinner").style.display = "none";
     }
   }
 
+  dlCompareBtn.addEventListener("click", async () => {
+    dlCompareBtn.disabled = true;
+    try {
+      const res = await fetch("/api/compare/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenarios, mode: activeMode }),
+      });
+      if (!res.ok) throw new Error("Failed to generate comparison PDF.");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "insurix-comparison-report.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (_err) {
+      errBox.textContent = "Unable to download the comparison PDF report.";
+      errBox.style.display = "flex";
+    } finally {
+      dlCompareBtn.disabled = false;
+    }
+  });
+
   runBtn.addEventListener("click", runComparison);
-  renderCards();
-  runComparison();
+  setMode("profiles");
 });
 </script>
 {% endblock %}

@@ -67,9 +67,18 @@ class ModelService:
         return self._metrics or {}
 
     @staticmethod
-    def validate_and_normalize(raw: dict[str, Any]) -> dict[str, Any]:
+    def validate_and_normalize(raw: dict[str, Any], require_name: bool = False) -> dict[str, Any]:
         """Validate customer inputs and normalize into canonical model feature types."""
         field_errors: dict[str, str] = {}
+
+        # Applicant Full Name (non-ML metadata for report & history)
+        has_name_key = "full_name" in raw or "name" in raw
+        full_name_raw = str(raw.get("full_name") or raw.get("name") or "").strip()
+        if (require_name or has_name_key) and not full_name_raw:
+            field_errors["full_name"] = "Please enter the applicant's full name."
+        elif full_name_raw and len(full_name_raw) < 2:
+            field_errors["full_name"] = "Name must be at least 2 characters."
+        full_name = full_name_raw[:80] if full_name_raw else "Valued Applicant"
 
         # Age
         age_raw = str(raw.get("age", "")).strip()
@@ -141,6 +150,7 @@ class ModelService:
             raise ValidationError(first_msg, field_errors)
 
         return {
+            "full_name": full_name,
             "age": age,
             "sex": sex,
             "bmi": bmi,
@@ -269,7 +279,7 @@ class ModelService:
                     "title": "Primary Cost Driver: Smoking Status",
                     "severity": "high",
                     "detail": (
-                        f"For your exact profile, changing smoking status to Non-Smoker lowers the model's "
+                        f"For this profile, switching smoking status to Non-Smoker lowers the "
                         f"estimated annual premium from ₹{predicted_premium:,.2f} to ₹{ns_pred:,.2f} "
                         f"(a reduction of ₹{diff:,.2f} or {pct:.1f}%)."
                     ),
@@ -281,7 +291,7 @@ class ModelService:
                     "title": "Protective Factor: Non-Smoking Profile",
                     "severity": "positive",
                     "detail": (
-                        "Non-smoking status is the strongest protective factor in the training dataset, where "
+                        "Non-smoking status is the strongest cost-lowering factor in historical benchmarks, where "
                         "non-smokers average ₹8,459.12 annually compared to ₹32,351.86 for smokers."
                     ),
                 }
@@ -298,8 +308,8 @@ class ModelService:
                         "title": f"BMI Sensitivity ({bmi_cat}: {clean_input['bmi']} kg/m²)",
                         "severity": "moderate",
                         "detail": (
-                            f"At BMI {clean_input['bmi']}, the model estimates ₹{bmi_diff:,.2f} higher annual "
-                            f"expenses compared to a normal-range BMI of 23.5 (₹{hb_pred:,.2f}) with all other inputs unchanged."
+                            f"At BMI {clean_input['bmi']}, the projected annual cost is ₹{bmi_diff:,.2f} higher "
+                            f"than a normal-range BMI of 23.5 (₹{hb_pred:,.2f}) with all other inputs unchanged."
                         ),
                     }
                 )
@@ -309,7 +319,7 @@ class ModelService:
                         "title": f"BMI Category: {bmi_cat} ({clean_input['bmi']} kg/m²)",
                         "severity": "neutral",
                         "detail": (
-                            "Within your current age and smoking profile, BMI shows modest marginal impact "
+                            "Within your current age and smoking profile, BMI shows modest incremental impact "
                             "relative to a normal-weight reference of 23.5 kg/m²."
                         ),
                     }
@@ -321,7 +331,7 @@ class ModelService:
                     "severity": "positive",
                     "detail": (
                         f"Your BMI of {clean_input['bmi']} kg/m² sits within the {bmi_cat.lower()} band, avoiding the "
-                        "elevated expense interaction observed above 30.0 kg/m² in the dataset."
+                        "elevated expense pattern observed above 30.0 kg/m²."
                     ),
                 }
             )
@@ -330,11 +340,11 @@ class ModelService:
         if clean_input["age"] > 65:
             personalized_insights.append(
                 {
-                    "title": "Out-of-Distribution Age Notice",
+                    "title": "Extended Age Notice",
                     "severity": "moderate",
                     "detail": (
-                        f"The reference dataset spans ages 16–65. Because age {clean_input['age']} exceeds 65, "
-                        "tree-based extrapolation holds upper-age risk patterns constant and should be interpreted cautiously."
+                        f"Historical policy benchmarks span ages 16–65. Because age {clean_input['age']} exceeds 65, "
+                        "projections hold upper-age risk patterns steady and should be treated as broad guidance."
                     ),
                 }
             )
@@ -346,7 +356,7 @@ class ModelService:
                     "title": f"Age Contribution (Age {clean_input['age']})",
                     "severity": "neutral",
                     "detail": (
-                        f"Relative to the dataset median age of {reference_baseline['age']}, age {clean_input['age']} "
+                        f"Relative to the benchmark median age of {reference_baseline['age']}, age {clean_input['age']} "
                         f"shifts your estimated annual premium by {sign}₹{age_impact['delta']:,.2f}."
                     ),
                 }
@@ -354,13 +364,14 @@ class ModelService:
 
         return impacts, reference_baseline, personalized_insights
 
-    def predict(self, raw_input: dict[str, Any]) -> dict[str, Any]:
+    def predict(self, raw_input: dict[str, Any], require_name: bool = False) -> dict[str, Any]:
         """Validate inputs, run inference, compute intervals/insights, and return structured result."""
         self._ensure_loaded()
         assert self._bundle is not None
 
-        clean = self.validate_and_normalize(raw_input)
-        df_row = pd.DataFrame([clean])[FEATURE_COLUMNS]
+        clean = self.validate_and_normalize(raw_input, require_name=require_name)
+        model_features = {k: clean[k] for k in FEATURE_COLUMNS}
+        df_row = pd.DataFrame([model_features])[FEATURE_COLUMNS]
 
         interval = self._predict_with_interval(df_row)
         point = interval["point"]
@@ -371,11 +382,12 @@ class ModelService:
         dataset_percentile = round(float(np.interp(point, grid, pct_axis)), 1)
         risk_tier, risk_code = self._risk_tier(dataset_percentile)
 
-        impacts, reference_baseline, insights = self._compute_factor_impacts(clean, point)
+        impacts, reference_baseline, insights = self._compute_factor_impacts(model_features, point)
 
         return {
             "input": clean,
             "display_input": {
+                "full_name": clean["full_name"],
                 "age": clean["age"],
                 "gender": clean["sex"].title(),
                 "bmi": clean["bmi"],

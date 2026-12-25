@@ -1,104 +1,112 @@
 {% extends "base.html" %}
-{% block title %}Analytics &amp; Prediction History | Vericover{% endblock %}
+{% block title %}Analytics &amp; Prediction History | INSURIX{% endblock %}
 
 {% block head_extra %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 {% endblock %}
 
 {% block content %}
-<section class="vc-page-head">
-  <div class="vc-container">
-    <div class="vc-eyebrow">Analytics &amp; Audit Ledger</div>
-    <h1 class="vc-page-title">Prediction Analytics &amp; Dataset Insights</h1>
-    <p class="vc-page-desc">
-      Review real user-generated prediction history stored in the local SQLite ledger alongside empirical cost patterns from the {{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }} cleaned training dataset records.
+<section class="ix-page-head">
+  <div class="ix-ambient-bg" aria-hidden="true"></div>
+  <div class="ix-container">
+    <div class="ix-eyebrow ix-eyebrow-champagne">Coverage Analytics</div>
+    <h1 class="ix-page-title">Prediction Analytics &amp; Cost Trends</h1>
+    <p class="ix-page-desc">
+      Review your saved premium estimates alongside historical insurance cost patterns across {{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }} real policy benchmarks.
     </p>
   </div>
 </section>
 
-<section class="vc-section-compact">
-  <div class="vc-container" style="display:flex;flex-direction:column;gap:28px;">
+<section class="ix-section-compact ix-band-ivory">
+  <div class="ix-container" style="display:flex;flex-direction:column;gap:34px;">
 
-    <!-- Part 1: Real User Prediction History (SQLite) -->
+    <!-- Part 1: Saved Session Estimates -->
     <div>
       <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
         <div>
-          <div class="vc-eyebrow vc-eyebrow-dark">Live Session Storage</div>
-          <h2 style="margin:0;font-size:1.35rem;font-weight:700;color:var(--navy-midnight);">Logged Premium Estimates</h2>
+          <div class="ix-eyebrow ix-eyebrow-sage">Your Saved History</div>
+          <h2 style="margin:0;font-size:1.4rem;font-weight:700;">Recent Premium Estimates</h2>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a href="{{ url_for('calculator') }}" class="btn btn-teal btn-sm">+ New Estimate</a>
+          <a href="{{ url_for('calculator') }}" class="btn btn-accent btn-sm">
+            <i data-lucide="plus" style="width:14px;height:14px;"></i>
+            New Estimate
+          </a>
           {% if stats.total_predictions > 0 %}
-          <button type="button" id="clearHistoryBtn" class="btn btn-secondary btn-sm">Clear History</button>
+          <button type="button" id="clearHistoryBtn" class="btn btn-outline-dark btn-sm">Clear History</button>
           {% endif %}
         </div>
       </div>
 
-      <div class="vc-grid-4" style="margin-bottom:20px;">
-        <div class="vc-kpi">
-          <div class="vc-kpi-label">Total Estimates</div>
-          <div class="vc-kpi-value" id="kpiTotal">{{ stats.total_predictions }}</div>
-          <div class="vc-kpi-meta">Persisted in predictions.db</div>
+      <div class="ix-metric-strip" style="margin-bottom:22px;">
+        <div class="ix-metric-cell">
+          <div class="ix-metric-label">Saved Estimates</div>
+          <div class="ix-metric-val" id="kpiTotal">{{ stats.total_predictions }}</div>
+          <div class="ix-metric-meta">In your current history</div>
         </div>
-        <div class="vc-kpi">
-          <div class="vc-kpi-label">Average Estimate</div>
-          <div class="vc-kpi-value" id="kpiAvg">₹ {{ "{:,.2f}".format(stats.average_premium) }}</div>
-          <div class="vc-kpi-meta">Across logged runs</div>
+        <div class="ix-metric-cell">
+          <div class="ix-metric-label">Average Estimate</div>
+          <div class="ix-metric-val" id="kpiAvg">₹ {{ "{:,.2f}".format(stats.average_premium) }}</div>
+          <div class="ix-metric-meta">Across saved profiles</div>
         </div>
-        <div class="vc-kpi">
-          <div class="vc-kpi-label">Observed Min / Max</div>
-          <div class="vc-kpi-value" style="font-size:1.15rem;" id="kpiRange">
+        <div class="ix-metric-cell">
+          <div class="ix-metric-label">Observed Range</div>
+          <div class="ix-metric-val" style="font-size:1.2rem;" id="kpiRange">
             ₹ {{ "{:,.0f}".format(stats.min_premium) }} – ₹ {{ "{:,.0f}".format(stats.max_premium) }}
           </div>
-          <div class="vc-kpi-meta">Actual logged bounds</div>
+          <div class="ix-metric-meta">Lowest to highest saved</div>
         </div>
-        <div class="vc-kpi">
-          <div class="vc-kpi-label">Smoker Profile Share</div>
-          <div class="vc-kpi-value" id="kpiSmoker">{{ stats.smoker_share_pct }}%</div>
-          <div class="vc-kpi-meta">Of logged estimates</div>
+        <div class="ix-metric-cell">
+          <div class="ix-metric-label">Smoker Profiles</div>
+          <div class="ix-metric-val" id="kpiSmoker">{{ stats.smoker_share_pct }}%</div>
+          <div class="ix-metric-meta">Share of saved estimates</div>
         </div>
       </div>
 
       {% if stats.total_predictions == 0 %}
-      <div class="vc-card vc-card-pad" style="text-align:center;padding:36px 24px;">
-        <h3 style="margin:0 0 8px;font-size:1.1rem;font-weight:700;color:var(--navy-midnight);">No Estimates Logged Yet</h3>
-        <p style="margin:0 0 18px;color:var(--slate);font-size:0.9rem;max-width:480px;margin-left:auto;margin-right:auto;">
-          This dashboard displays only authentic predictions generated through the platform—never fabricated sample records. Run an estimate in the Premium Calculator to populate this ledger.
+      <div class="ix-panel-dark ix-panel-pad" style="text-align:center;padding:42px 24px;">
+        <div style="width:44px;height:44px;margin:0 auto 14px;border-radius:50%;background:rgba(217,107,53,0.16);display:flex;align-items:center;justify-content:center;color:var(--orange);">
+          <i data-lucide="bar-chart-3" style="width:20px;height:20px;"></i>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:1.15rem;font-weight:700;color:var(--ivory-bright);">No Estimates Saved Yet</h3>
+        <p style="margin:0 auto 20px;color:var(--muted-on-dark);font-size:0.9rem;max-width:490px;">
+          This ledger reflects only real estimates you calculate—never fabricated sample data. Run your first premium calculation to view personal trends and export PDF reports.
         </p>
-        <a href="{{ url_for('calculator') }}" class="btn btn-primary">Calculate Your First Premium</a>
+        <a href="{{ url_for('calculator') }}" class="btn btn-accent">Calculate Your First Premium</a>
       </div>
       {% else %}
-      <div class="vc-grid-2" style="gap:20px;margin-bottom:20px;align-items:stretch;">
-        <div class="vc-card vc-card-pad">
-          <h3 class="vc-card-title">Recent Prediction Trend</h3>
-          <p class="vc-card-subtitle" style="margin-bottom:14px;">Chronological sequence of your logged estimates</p>
-          <div style="position:relative;height:240px;">
+      <div class="ix-grid-2" style="gap:20px;margin-bottom:22px;align-items:stretch;">
+        <div class="ix-panel ix-panel-pad">
+          <h3 class="ix-panel-title">Your Estimate Trend</h3>
+          <p class="ix-panel-sub" style="margin-bottom:14px;">Chronological sequence of your saved annual estimates</p>
+          <div style="position:relative;height:245px;">
             <canvas id="historyTrendChart"></canvas>
           </div>
         </div>
 
-        <div class="vc-card vc-card-pad">
-          <h3 class="vc-card-title">Cost Tier Breakdown</h3>
-          <p class="vc-card-subtitle" style="margin-bottom:14px;">Distribution of your logged predictions across dataset cost tiers</p>
-          <div style="position:relative;height:240px;">
+        <div class="ix-panel ix-panel-pad">
+          <h3 class="ix-panel-title">Cost Tier Distribution</h3>
+          <p class="ix-panel-sub" style="margin-bottom:14px;">Breakdown of your saved profiles across coverage cost tiers</p>
+          <div style="position:relative;height:245px;">
             <canvas id="historyTierChart"></canvas>
           </div>
         </div>
       </div>
 
-      <div class="vc-card">
-        <div class="vc-card-header">
+      <div class="ix-panel">
+        <div class="ix-panel-head">
           <div>
-            <h3 class="vc-card-title">Prediction History Ledger</h3>
-            <p class="vc-card-subtitle">Most recent 25 estimates saved locally</p>
+            <h3 class="ix-panel-title">Saved Estimate History</h3>
+            <p class="ix-panel-sub">Most recent 25 estimates</p>
           </div>
         </div>
-        <div class="vc-table-wrap">
-          <table class="vc-table">
+        <div class="ix-table-wrap">
+          <table class="ix-table">
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Timestamp (UTC)</th>
+                <th>Applicant</th>
+                <th>Date (UTC)</th>
                 <th>Profile Summary</th>
                 <th>Annual Estimate</th>
                 <th>Cost Tier</th>
@@ -109,23 +117,24 @@
               {% for row in stats.recent_predictions %}
               <tr data-row-id="{{ row.id }}">
                 <td class="mono">#{{ row.id }}</td>
+                <td style="font-weight:600;color:var(--ink);white-space:nowrap;">{{ row.full_name or 'Valued Applicant' }}</td>
                 <td class="mono" style="font-size:0.8rem;">{{ row.created_at[:16].replace('T', ' ') }}</td>
                 <td>
                   Age {{ row.age }} · {{ row.sex|title }} · BMI {{ row.bmi }} ·
                   {{ 'Smoker' if row.smoker == 'yes' else 'Non-Smoker' }} ·
                   {{ row.children }} dep · {{ row.region|title }}
                 </td>
-                <td class="mono" style="font-weight:700;color:var(--navy-midnight);">₹ {{ "{:,.2f}".format(row.predicted_premium) }}</td>
+                <td class="mono" style="font-weight:700;color:var(--ink);">₹ {{ "{:,.2f}".format(row.predicted_premium) }}</td>
                 <td>
-                  <span class="vc-badge {% if 'Low' in row.risk_tier %}vc-badge-low{% elif 'Standard' in row.risk_tier %}vc-badge-standard{% elif 'Elevated' in row.risk_tier %}vc-badge-elevated{% else %}vc-badge-high{% endif %}">
+                  <span class="ix-badge {% if 'Low' in row.risk_tier %}ix-badge-low{% elif 'Standard' in row.risk_tier %}ix-badge-standard{% elif 'Elevated' in row.risk_tier %}ix-badge-elevated{% else %}ix-badge-high{% endif %}">
                     {{ row.risk_tier }}
                   </span>
                 </td>
                 <td>
                   <div style="display:flex;gap:6px;">
-                    <a href="{{ url_for('calculator', prediction_id=row.id) }}" class="btn btn-secondary btn-sm">Inspect</a>
-                    <a href="{{ url_for('api_download_report', pred_id=row.id) }}" class="btn btn-secondary btn-sm">PDF</a>
-                    <button type="button" class="btn btn-ghost btn-sm delete-row-btn" data-id="{{ row.id }}" style="color:#B91C1C;">Delete</button>
+                    <a href="{{ url_for('calculator', prediction_id=row.id) }}" class="btn btn-outline-dark btn-sm">Inspect</a>
+                    <a href="{{ url_for('api_download_report', pred_id=row.id) }}" class="btn btn-outline-dark btn-sm">PDF</a>
+                    <button type="button" class="btn btn-ghost-dark btn-sm delete-row-btn" data-id="{{ row.id }}" style="color:#8E231B;">Delete</button>
                   </div>
                 </td>
               </tr>
@@ -137,45 +146,45 @@
       {% endif %}
     </div>
 
-    <!-- Part 2: Empirical Reference Dataset Insights -->
-    <div style="padding-top:12px;border-top:1px solid var(--border);">
-      <div style="margin-bottom:16px;">
-        <div class="vc-eyebrow vc-eyebrow-dark">Reference Dataset EDA (n = {{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }})</div>
-        <h2 style="margin:0 0 4px;font-size:1.35rem;font-weight:700;color:var(--navy-midnight);">Empirical Cost Patterns in Training Data</h2>
-        <p style="margin:0;color:var(--slate);font-size:0.9rem;">
-          Aggregated directly from <code>insurance_35000.csv</code> after removing missing targets and duplicate records.
+    <!-- Part 2: Benchmark Cost Patterns -->
+    <div style="padding-top:18px;border-top:1px solid var(--border-light);">
+      <div style="margin-bottom:18px;">
+        <div class="ix-eyebrow">Benchmark Insights ({{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }} Policies)</div>
+        <h2 style="margin:0 0 4px;font-size:1.4rem;font-weight:700;">How Health &amp; Demographics Shape Annual Costs</h2>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+          Observed annual expense averages across age groups, BMI bands, smoking cohorts, and regions.
         </p>
       </div>
 
-      <div class="vc-grid-2" style="gap:20px;">
-        <div class="vc-card vc-card-pad">
-          <h3 class="vc-card-title">Annual Expense Distribution</h3>
-          <p class="vc-card-subtitle" style="margin-bottom:12px;">Record counts across expense brackets (Median: ₹ {{ "{:,.0f}".format(metadata.dataset_insights.expenses_summary.median) }})</p>
-          <div style="position:relative;height:250px;">
+      <div class="ix-grid-2" style="gap:20px;">
+        <div class="ix-panel ix-panel-pad">
+          <h3 class="ix-panel-title">Annual Expense Distribution</h3>
+          <p class="ix-panel-sub" style="margin-bottom:12px;">Policy counts by annual cost bracket (Median: ₹ {{ "{:,.0f}".format(metadata.dataset_insights.expenses_summary.median) }})</p>
+          <div style="position:relative;height:260px;">
             <canvas id="dsHistChart"></canvas>
           </div>
         </div>
 
-        <div class="vc-card vc-card-pad">
-          <h3 class="vc-card-title">Average Expenses by Age Bracket</h3>
-          <p class="vc-card-subtitle" style="margin-bottom:12px;">Mean vs. median annual expense progression across age groups</p>
-          <div style="position:relative;height:250px;">
+        <div class="ix-panel ix-panel-pad">
+          <h3 class="ix-panel-title">Average vs. Typical Cost by Age</h3>
+          <p class="ix-panel-sub" style="margin-bottom:12px;">Mean and median annual expenses across adult age brackets</p>
+          <div style="position:relative;height:260px;">
             <canvas id="dsAgeChart"></canvas>
           </div>
         </div>
 
-        <div class="vc-card vc-card-pad">
-          <h3 class="vc-card-title">Average Expenses by BMI Tier</h3>
-          <p class="vc-card-subtitle" style="margin-bottom:12px;">Impact of BMI classification on historical policy expenses</p>
-          <div style="position:relative;height:250px;">
+        <div class="ix-panel ix-panel-pad">
+          <h3 class="ix-panel-title">Average Annual Cost by BMI Tier</h3>
+          <p class="ix-panel-sub" style="margin-bottom:12px;">Observed average expenses across clinical BMI classifications</p>
+          <div style="position:relative;height:260px;">
             <canvas id="dsBmiChart"></canvas>
           </div>
         </div>
 
-        <div class="vc-card vc-card-pad">
-          <h3 class="vc-card-title">Smoking Status &amp; Regional Averages</h3>
-          <p class="vc-card-subtitle" style="margin-bottom:12px;">Mean annual expense comparison by smoker status and region</p>
-          <div style="position:relative;height:250px;">
+        <div class="ix-panel ix-panel-pad">
+          <h3 class="ix-panel-title">Smoking Status &amp; Regional Benchmarks</h3>
+          <p class="ix-panel-sub" style="margin-bottom:12px;">Mean annual expense comparison by smoking status and region</p>
+          <div style="position:relative;height:260px;">
             <canvas id="dsSmokerRegionChart"></canvas>
           </div>
         </div>
@@ -192,8 +201,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const datasetInsights = {{ metadata.dataset_insights | tojson }};
   const recentRows = {{ stats.recent_predictions | tojson }};
   const tierBreakdown = {{ stats.tier_breakdown | tojson }};
+  const pal = window.Insurix.chartPalette;
+  const defaults = window.Insurix.chartDefaults();
 
-  // History charts (only if records exist)
+  const fmtInrTick = (v) => "₹" + Number(v).toLocaleString("en-IN");
+
   if (recentRows.length > 0) {
     const ordered = [...recentRows].reverse();
     new Chart(document.getElementById("historyTrendChart"), {
@@ -202,53 +214,71 @@ document.addEventListener("DOMContentLoaded", () => {
         labels: ordered.map((r) => "#" + r.id),
         datasets: [
           {
-            label: "Estimated Annual Premium (₹)",
+            label: "Estimated Annual Premium",
             data: ordered.map((r) => r.predicted_premium),
-            borderColor: "#142B4A",
-            backgroundColor: "rgba(22, 140, 140, 0.14)",
+            borderColor: pal.burntOrange,
+            backgroundColor: "rgba(217, 107, 53, 0.14)",
             fill: true,
-            tension: 0.25,
+            tension: 0.3,
+            borderWidth: 2.4,
             pointRadius: 4,
-            pointBackgroundColor: "#168C8C",
+            pointHoverRadius: 6,
+            pointBackgroundColor: pal.burntOrange,
+            pointBorderColor: "#FAF8F3",
+            pointBorderWidth: 1.5,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: true, position: "bottom" } },
+        animation: { duration: 500, easing: "easeOutQuart" },
+        plugins: {
+          legend: { display: true, position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
+          tooltip: {
+            ...defaults.tooltip,
+            callbacks: { label: (c) => " " + window.Insurix.formatINR(c.parsed.y) },
+          },
+        },
         scales: {
           y: {
             beginAtZero: true,
-            ticks: { callback: (v) => "₹" + Number(v).toLocaleString("en-IN") },
+            ticks: { callback: fmtInrTick },
+            grid: { color: pal.gridLine },
+            border: { display: false },
           },
+          x: { grid: { display: false }, border: { display: false } },
         },
       },
     });
 
-    const tierLabels = Object.keys(tierBreakdown);
-    const tierValues = Object.values(tierBreakdown);
     new Chart(document.getElementById("historyTierChart"), {
       type: "doughnut",
       data: {
-        labels: tierLabels,
+        labels: Object.keys(tierBreakdown),
         datasets: [
           {
-            data: tierValues,
-            backgroundColor: ["#168C8C", "#142B4A", "#D97706", "#B91C1C"],
-            borderWidth: 1,
+            data: Object.values(tierBreakdown),
+            backgroundColor: [pal.warmChampagne, pal.mutedPlum, pal.terracotta, pal.burntOrange],
+            borderColor: "#FAF8F3",
+            borderWidth: 2,
+            hoverOffset: 6,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "bottom" } },
+        cutout: "62%",
+        animation: { duration: 500 },
+        plugins: {
+          legend: { position: "bottom", labels: { usePointStyle: true, padding: 14, boxWidth: 8 } },
+          tooltip: defaults.tooltip,
+        },
       },
     });
   }
 
-  // Delete single record & clear all
   document.querySelectorAll(".delete-row-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const id = btn.dataset.id;
@@ -258,25 +288,29 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("clearHistoryBtn")?.addEventListener("click", async () => {
-    if (!confirm("Remove all logged predictions from local history?")) return;
+    if (!confirm("Remove all saved estimates from your history?")) return;
     const res = await fetch("/api/predictions/clear", { method: "POST" });
     if (res.ok) window.location.reload();
   });
 
-  // Dataset Histogram
+  // 1. Expense Distribution Histogram (Warm Champagne + Burnt Orange peak highlight)
   const edges = datasetInsights.histogram.edges;
   const histLabels = datasetInsights.histogram.counts.map((_, i) =>
     "₹" + Math.round(edges[i] / 1000) + "k–" + Math.round(edges[i + 1] / 1000) + "k"
   );
+  const maxHist = Math.max(...datasetInsights.histogram.counts);
   new Chart(document.getElementById("dsHistChart"), {
     type: "bar",
     data: {
       labels: histLabels,
       datasets: [
         {
-          label: "Policy Records",
+          label: "Policies",
           data: datasetInsights.histogram.counts,
-          backgroundColor: "#142B4A",
+          backgroundColor: datasetInsights.histogram.counts.map((c) =>
+            c === maxHist ? pal.burntOrange : pal.warmChampagne
+          ),
+          hoverBackgroundColor: pal.terracotta,
           borderRadius: 4,
         },
       ],
@@ -284,27 +318,44 @@ document.addEventListener("DOMContentLoaded", () => {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true }, x: { grid: { display: false } } },
+      animation: { duration: 500 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...defaults.tooltip,
+          callbacks: { label: (c) => ` ${c.parsed.y.toLocaleString("en-IN")} policies` },
+        },
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: "Policy Count", font: { size: 11, weight: "600" } },
+          grid: { color: pal.gridLine },
+          border: { display: false },
+        },
+        x: { grid: { display: false }, border: { display: false } },
+      },
     },
   });
 
-  // Dataset Age Group Chart
+  // 2. Age Group Chart (Muted Plum Mean vs Warm Champagne Median)
   new Chart(document.getElementById("dsAgeChart"), {
     type: "bar",
     data: {
       labels: datasetInsights.by_age_group.map((d) => d.label),
       datasets: [
         {
-          label: "Mean Expense (₹)",
+          label: "Mean Expense",
           data: datasetInsights.by_age_group.map((d) => d.mean),
-          backgroundColor: "#142B4A",
+          backgroundColor: pal.mutedPlum,
+          hoverBackgroundColor: pal.burntOrange,
           borderRadius: 4,
         },
         {
-          label: "Median Expense (₹)",
+          label: "Median Expense",
           data: datasetInsights.by_age_group.map((d) => d.median),
-          backgroundColor: "#168C8C",
+          backgroundColor: pal.warmChampagne,
+          hoverBackgroundColor: pal.terracotta,
           borderRadius: 4,
         },
       ],
@@ -312,24 +363,38 @@ document.addEventListener("DOMContentLoaded", () => {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: "bottom" } },
+      animation: { duration: 500 },
+      plugins: {
+        legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
+        tooltip: {
+          ...defaults.tooltip,
+          callbacks: { label: (c) => ` ${c.dataset.label}: ${window.Insurix.formatINR(c.parsed.y)}` },
+        },
+      },
       scales: {
-        y: { beginAtZero: true, ticks: { callback: (v) => "₹" + Number(v).toLocaleString("en-IN") } },
-        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          ticks: { callback: fmtInrTick },
+          grid: { color: pal.gridLine },
+          border: { display: false },
+        },
+        x: { grid: { display: false }, border: { display: false } },
       },
     },
   });
 
-  // Dataset BMI Chart
+  // 3. BMI Tier Chart (Terracotta + Burnt Orange on Obese tiers)
   new Chart(document.getElementById("dsBmiChart"), {
     type: "bar",
     data: {
       labels: datasetInsights.by_bmi_tier.map((d) => d.label),
       datasets: [
         {
-          label: "Mean Expense (₹)",
+          label: "Mean Annual Expense",
           data: datasetInsights.by_bmi_tier.map((d) => d.mean),
-          backgroundColor: "#168C8C",
+          backgroundColor: datasetInsights.by_bmi_tier.map((_, i) =>
+            i >= 3 ? pal.burntOrange : i === 2 ? pal.terracotta : pal.warmChampagne
+          ),
           borderRadius: 4,
         },
       ],
@@ -337,15 +402,27 @@ document.addEventListener("DOMContentLoaded", () => {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: "bottom" } },
+      animation: { duration: 500 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...defaults.tooltip,
+          callbacks: { label: (c) => " Mean: " + window.Insurix.formatINR(c.parsed.y) },
+        },
+      },
       scales: {
-        y: { beginAtZero: true, ticks: { callback: (v) => "₹" + Number(v).toLocaleString("en-IN") } },
-        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          ticks: { callback: fmtInrTick },
+          grid: { color: pal.gridLine },
+          border: { display: false },
+        },
+        x: { grid: { display: false }, border: { display: false } },
       },
     },
   });
 
-  // Dataset Smoker + Region Comparison
+  // 4. Smoking Status & Regional Comparison
   const combinedLabels = [
     ...datasetInsights.by_smoker.map((d) => d.label),
     ...datasetInsights.by_region.map((d) => d.label),
@@ -355,8 +432,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ...datasetInsights.by_region.map((d) => d.mean),
   ];
   const combinedColors = [
-    ...datasetInsights.by_smoker.map((d) => (d.key === "yes" ? "#B45309" : "#168C8C")),
-    ...datasetInsights.by_region.map(() => "#142B4A"),
+    ...datasetInsights.by_smoker.map((d) => (d.key === "yes" ? pal.burntOrange : pal.mutedPlum)),
+    ...datasetInsights.by_region.map(() => pal.softLavender),
   ];
   new Chart(document.getElementById("dsSmokerRegionChart"), {
     type: "bar",
@@ -364,9 +441,10 @@ document.addEventListener("DOMContentLoaded", () => {
       labels: combinedLabels,
       datasets: [
         {
-          label: "Mean Annual Expense (₹)",
+          label: "Mean Annual Expense",
           data: combinedVals,
           backgroundColor: combinedColors,
+          hoverBackgroundColor: pal.terracotta,
           borderRadius: 4,
         },
       ],
@@ -374,10 +452,22 @@ document.addEventListener("DOMContentLoaded", () => {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      animation: { duration: 500 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...defaults.tooltip,
+          callbacks: { label: (c) => " Mean: " + window.Insurix.formatINR(c.parsed.y) },
+        },
+      },
       scales: {
-        y: { beginAtZero: true, ticks: { callback: (v) => "₹" + Number(v).toLocaleString("en-IN") } },
-        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          ticks: { callback: fmtInrTick },
+          grid: { color: pal.gridLine },
+          border: { display: false },
+        },
+        x: { grid: { display: false }, border: { display: false } },
       },
     },
   });

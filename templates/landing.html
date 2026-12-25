@@ -1,77 +1,108 @@
 {% extends "base.html" %}
-{% block title %}Vericover | Insurance Premium Prediction Platform{% endblock %}
+{% block title %}INSURIX | Insurance, Made More Intelligent.{% endblock %}
 
 {% block content %}
 <!-- Hero Section -->
-<section class="vc-hero">
-  <div class="vc-container vc-hero-grid">
+<section class="ix-band-dark ix-hero">
+  <div class="ix-ambient-bg" aria-hidden="true"></div>
+  <div class="ix-ambient-orb" aria-hidden="true"></div>
+
+  <div class="ix-container ix-hero-grid">
     <div>
-      <div class="vc-eyebrow">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        Unified Actuarial Prediction Engine
+      <div class="ix-eyebrow ix-eyebrow-champagne">
+        <span class="ix-pulse-dot" aria-hidden="true"></span>
+        Personalized Health Coverage Intelligence
       </div>
-      <h1 class="vc-hero-title">Transparent Health Insurance Premium Estimation Powered by Validated ML</h1>
-      <p class="vc-hero-copy">
-        Estimate annual healthcare insurance premiums in seconds using a leak-free Random Forest regression pipeline. Examine factor-level cost drivers, compare hypothetical profiles side by side, and export audit-ready PDF reports.
+      <h1 class="ix-hero-title">
+        Insurance, Made <span class="ix-hero-accent">More Intelligent.</span>
+      </h1>
+      <p class="ix-hero-copy">
+        Understand what your health insurance should cost before you request a quote. Insurix translates your age, health profile, family size, and region into a clear annual estimate—complete with factor-by-factor cost drivers and exportable reports.
       </p>
-      <div class="vc-hero-cta">
-        <a href="{{ url_for('calculator') }}" class="btn btn-teal btn-lg">
+
+      <div class="ix-hero-cta">
+        <a href="{{ url_for('calculator') }}" class="btn btn-accent btn-lg">
           Calculate Your Premium
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <i data-lucide="arrow-right" class="ix-arrow-glide" style="width:16px;height:16px;"></i>
         </a>
-        <a href="#how-it-works" class="btn btn-secondary btn-lg" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.25);color:#FFFFFF;">
+        <a href="#how-it-works" class="btn btn-outline-light btn-lg">
           Explore Platform
         </a>
       </div>
 
-      <div class="vc-hero-facts">
+      <div class="ix-hero-specs">
         <div>
-          <div class="vc-hero-fact-val">{{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }}</div>
-          <div class="vc-hero-fact-lbl">Cleaned Policy Records Evaluated</div>
+          <div class="ix-hero-spec-val">{{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }}+</div>
+          <div class="ix-hero-spec-lbl">Historical Policy Benchmarks</div>
         </div>
         <div>
-          <div class="vc-hero-fact-val">R² {{ "%.4f"|format(metadata.selected_metrics.r2_score) }}</div>
-          <div class="vc-hero-fact-lbl">Held-Out Test Score (Random Forest)</div>
+          <div class="ix-hero-spec-val">6 Factors</div>
+          <div class="ix-hero-spec-lbl">Tailored Cost Attribution</div>
         </div>
         <div>
-          <div class="vc-hero-fact-val">₹ {{ "{:,.0f}".format(metadata.selected_metrics.mae) }}</div>
-          <div class="vc-hero-fact-lbl">Mean Absolute Test Error (MAE)</div>
+          <div class="ix-hero-spec-val">Instant PDF</div>
+          <div class="ix-hero-spec-lbl">Shareable Estimate Summary</div>
         </div>
       </div>
     </div>
 
-    <!-- Architectural Estimation Preview Panel (Grounded in Actual Feature Importances) -->
-    <div class="vc-hero-panel" aria-label="Model architecture preview">
-      <div class="vc-hero-panel-head">
-        <span>INFERENCE ARCHITECTURE</span>
-        <span class="vc-badge vc-badge-sage" style="background:rgba(22,140,140,0.2);color:#7DD3CE;border-color:rgba(125,211,206,0.35);">
-          Auto-Selected: {{ metadata.selected_model }}
+    <!-- Customer-Centric Cost Intelligence Visual -->
+    <div class="ix-hero-visual" data-reveal>
+      <div class="ix-hero-visual-head">
+        <span>COVERAGE BENCHMARK SNAPSHOT</span>
+        <span class="ix-badge ix-badge-sage" style="background:rgba(111,135,118,0.22);color:#CEDDD2;">
+          Live Estimator
         </span>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
-        <div style="background:rgba(255,255,255,0.06);padding:12px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);">
-          <div style="font-size:0.72rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em;">Dataset Median</div>
-          <div class="num" style="font-size:1.25rem;font-weight:700;color:#FFFFFF;margin-top:2px;">₹ {{ "{:,.2f}".format(metadata.dataset_insights.expenses_summary.median) }}</div>
+      <!-- Bespoke Architectural Cost Curve SVG -->
+      <div style="margin-bottom:18px;padding:14px 16px;background:rgba(246,243,236,0.03);border:1px solid var(--border-dark);border-radius:4px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.74rem;color:var(--champagne-warm);">
+          <span class="mono">HISTORICAL ANNUAL COST CURVE</span>
+          <span class="mono">MEDIAN ₹ {{ "{:,.0f}".format(metadata.dataset_insights.expenses_summary.median) }}</span>
         </div>
-        <div style="background:rgba(255,255,255,0.06);padding:12px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);">
-          <div style="font-size:0.72rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em;">5-Fold CV R²</div>
-          <div class="num" style="font-size:1.25rem;font-weight:700;color:#7DD3CE;margin-top:2px;">{{ "%.4f"|format(metadata.selected_metrics.cv_r2_mean) }}</div>
+        <svg viewBox="0 0 360 78" width="100%" height="78" fill="none" aria-hidden="true">
+          <line x1="0" y1="64" x2="360" y2="64" stroke="rgba(232,223,206,0.14)" stroke-width="1"/>
+          <line x1="0" y1="34" x2="360" y2="34" stroke="rgba(232,223,206,0.07)" stroke-dasharray="4 4" stroke-width="1"/>
+          <path d="M12 60 C 68 57, 108 49, 152 39 C 194 29, 238 41, 280 21 C 308 9, 330 11, 348 15 L 348 64 L 12 64 Z" fill="url(#ixHeroAreaGrad)"/>
+          <path d="M12 60 C 68 57, 108 49, 152 39 C 194 29, 238 41, 280 21 C 308 9, 330 11, 348 15" stroke="#D96B35" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="152" cy="39" r="4" fill="#F6F3EC" stroke="#D96B35" stroke-width="2"/>
+          <circle cx="280" cy="21" r="4" fill="#D8B98C" stroke="#141514" stroke-width="1.5"/>
+          <defs>
+            <linearGradient id="ixHeroAreaGrad" x1="180" y1="9" x2="180" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D96B35" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#D96B35" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Real Cohort Averages from Dataset -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+        {% set ns_cohort = (metadata.dataset_insights.by_smoker | selectattr('key', 'equalto', 'no') | list | first) %}
+        {% set sm_cohort = (metadata.dataset_insights.by_smoker | selectattr('key', 'equalto', 'yes') | list | first) %}
+        <div style="padding:12px 14px;border-left:2px solid var(--sage);background:rgba(255,255,255,0.03);">
+          <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted-on-dark);text-transform:uppercase;">Non-Smoker Typical</div>
+          <div class="num ix-display" style="font-size:1.28rem;font-weight:700;color:var(--ivory-bright);">₹ {{ "{:,.0f}".format(ns_cohort.median if ns_cohort else 7369) }}</div>
+        </div>
+        <div style="padding:12px 14px;border-left:2px solid var(--orange);background:rgba(255,255,255,0.03);">
+          <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted-on-dark);text-transform:uppercase;">Smoker Typical</div>
+          <div class="num ix-display" style="font-size:1.28rem;font-weight:700;color:var(--champagne-warm);">₹ {{ "{:,.0f}".format(sm_cohort.median if sm_cohort else 34115) }}</div>
         </div>
       </div>
 
-      <div style="font-size:0.76rem;font-weight:600;color:#CBD5E1;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">
-        Global Model Feature Importance
+      <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--champagne-warm);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;">
+        Primary Factors Evaluated
       </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;flex-direction:column;gap:9px;">
         {% for item in metadata.feature_importances %}
         <div>
-          <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:#E2E8F0;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.81rem;color:#E4E2D9;margin-bottom:4px;">
             <span>{{ item.label }}</span>
-            <span class="mono" style="color:#7DD3CE;">{{ "%.1f"|format(item.percentage) }}%</span>
+            <span class="mono" style="color:var(--champagne);">{{ "%.1f"|format(item.percentage) }}% weight</span>
           </div>
-          <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
-            <div style="height:100%;width:{{ item.percentage }}%;background:#168C8C;border-radius:3px;"></div>
+          <div style="height:5px;background:rgba(255,255,255,0.09);border-radius:2px;overflow:hidden;">
+            <div style="height:100%;width:{{ item.percentage }}%;background:{% if loop.first %}var(--orange){% elif loop.index == 2 %}var(--terracotta){% else %}var(--champagne-warm){% endif %};border-radius:2px;"></div>
           </div>
         </div>
         {% endfor %}
@@ -80,132 +111,143 @@
   </div>
 </section>
 
-<!-- Key Platform Capabilities -->
-<section class="vc-section">
-  <div class="vc-container">
-    <div style="max-width:640px;margin-bottom:36px;">
-      <div class="vc-eyebrow vc-eyebrow-dark">Platform Capabilities</div>
-      <h2 style="margin:0 0 10px;font-size:1.75rem;font-weight:700;color:var(--navy-midnight);letter-spacing:-0.02em;">
-        Designed for Customers, Built on Rigorous Data Science
-      </h2>
-      <p style="margin:0;color:var(--slate);font-size:0.96rem;">
-        Rather than exposing raw machine learning internals to end users, Vericover delivers a streamlined insurance estimation workflow backed by verified model evaluation.
-      </p>
+<!-- Editorial Asymmetric Section: What Shapes Your Premium -->
+<section class="ix-band-ivory ix-section">
+  <div class="ix-container">
+    <div class="ix-editorial-split" data-reveal>
+      <div>
+        <div class="ix-eyebrow ix-eyebrow-sage">Clarity Before Commitment</div>
+        <h2 style="margin:0 0 14px;font-size:clamp(1.7rem,2.9vw,2.3rem);font-weight:700;color:var(--ink);">
+          Know What Drives Your Coverage Cost
+        </h2>
+        <p style="margin:0 0 24px;color:var(--muted);font-size:0.97rem;line-height:1.68;">
+          Traditional premium quotes rarely explain why a figure is high or low. Insurix breaks every estimate down into clear, personalized drivers—so you can see how lifestyle choices, family coverage, and regional healthcare patterns affect your expected annual expense.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="{{ url_for('calculator') }}" class="btn btn-dark">
+            Estimate Your Premium
+            <i data-lucide="arrow-up-right" class="ix-arrow-glide" style="width:15px;height:15px;"></i>
+          </a>
+          <a href="{{ url_for('compare_page') }}" class="btn btn-outline-dark">Compare Profiles</a>
+        </div>
+      </div>
+
+      <div class="ix-driver-list">
+        <div class="ix-driver-item">
+          <div>
+            <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:700;">Smoking &amp; Health Profile</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+              Quantify the exact annual cost impact of smoking status and Body Mass Index—including an optional Height &amp; Weight BMI helper.
+            </p>
+          </div>
+          <span class="ix-badge ix-badge-orange">Key Driver</span>
+        </div>
+
+        <div class="ix-driver-item">
+          <div>
+            <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:700;">Estimated Cost Range &amp; Cost Tier</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+              View both your annual and monthly equivalents alongside a realistic cost range and percentile rank across historical benchmarks.
+            </p>
+          </div>
+          <span class="ix-badge ix-badge-champagne">Range View</span>
+        </div>
+
+        <div class="ix-driver-item">
+          <div>
+            <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:700;">Side-by-Side Scenario Planning</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+              Test up to four hypothetical profiles together to evaluate how lifestyle changes or added dependents influence future premiums.
+            </p>
+          </div>
+          <span class="ix-badge ix-badge-sage">Interactive</span>
+        </div>
+
+        <div class="ix-driver-item">
+          <div>
+            <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:700;">Downloadable PDF Reports</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+              Generate a clean, structured PDF summary containing your profile inputs, estimated range, and personalized cost insights.
+            </p>
+          </div>
+          <span class="ix-badge ix-badge-champagne">Export</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Soft Champagne 3-Step Workflow Band -->
+<section id="how-it-works" class="ix-band-champagne ix-section" style="border-top:1px solid var(--border-light);border-bottom:1px solid var(--border-light);">
+  <div class="ix-container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px;" data-reveal>
+      <div style="max-width:560px;">
+        <div class="ix-eyebrow">How It Works</div>
+        <h2 style="margin:0;font-size:clamp(1.6rem,2.6vw,2.1rem);font-weight:700;">
+          Three Steps From Profile to Clarity
+        </h2>
+      </div>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline-dark">Explore Cost Trends</a>
     </div>
 
-    <div class="vc-grid-3">
-      <div class="vc-card vc-card-pad">
-        <div style="width:40px;height:40px;border-radius:8px;background:var(--sage-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-        </div>
-        <h3 style="margin:0 0 8px;font-size:1.05rem;font-weight:700;color:var(--navy-midnight);">Automated Best-Model Routing</h3>
-        <p style="margin:0;color:var(--slate);font-size:0.9rem;">
-          Eight regression algorithms were benchmarked on held-out test data. The top-performing Random Forest pipeline is selected automatically so users never have to guess between models.
+    <div class="ix-journey-grid" data-reveal>
+      <div class="ix-journey-step">
+        <div class="mono" style="font-size:0.75rem;font-weight:600;color:var(--orange);margin-bottom:10px;">STEP 01</div>
+        <h3 style="margin:0 0 8px;font-size:1.15rem;font-weight:700;">Enter Six Simple Details</h3>
+        <p style="margin:0;color:var(--ink-secondary);font-size:0.91rem;">
+          Provide your age, gender, BMI (or height and weight), smoking status, covered dependents, and geographic region in one streamlined form.
         </p>
       </div>
 
-      <div class="vc-card vc-card-pad">
-        <div style="width:40px;height:40px;border-radius:8px;background:var(--sage-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        </div>
-        <h3 style="margin:0 0 8px;font-size:1.05rem;font-weight:700;color:var(--navy-midnight);">Factor-Level Explainability</h3>
-        <p style="margin:0;color:var(--slate);font-size:0.9rem;">
-          Every estimate includes the 10th–90th percentile interval across 100 decision trees, dataset cost-tier ranking, and live counterfactual sensitivity showing each input's rupee impact.
+      <div class="ix-journey-step">
+        <div class="mono" style="font-size:0.75rem;font-weight:600;color:var(--orange);margin-bottom:10px;">STEP 02</div>
+        <h3 style="margin:0 0 8px;font-size:1.15rem;font-weight:700;">Inspect Cost Drivers</h3>
+        <p style="margin:0;color:var(--ink-secondary);font-size:0.91rem;">
+          Receive an instant annual and monthly premium estimate with an expected range, benchmark percentile, and personalized insights for every factor.
         </p>
       </div>
 
-      <div class="vc-card vc-card-pad">
-        <div style="width:40px;height:40px;border-radius:8px;background:var(--sage-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        </div>
-        <h3 style="margin:0 0 8px;font-size:1.05rem;font-weight:700;color:var(--navy-midnight);">Comparison &amp; PDF Reports</h3>
-        <p style="margin:0;color:var(--slate);font-size:0.9rem;">
-          Compare hypothetical lifestyle scenarios side by side, review logged estimate trends in the Analytics workspace, and export structured PDF reports for documentation.
+      <div class="ix-journey-step">
+        <div class="mono" style="font-size:0.75rem;font-weight:600;color:var(--orange);margin-bottom:10px;">STEP 03</div>
+        <h3 style="margin:0 0 8px;font-size:1.15rem;font-weight:700;">Compare &amp; Save Reports</h3>
+        <p style="margin:0;color:var(--ink-secondary);font-size:0.91rem;">
+          Compare alternative scenarios side by side, revisit past calculations in your Analytics ledger, or download a formatted PDF summary.
         </p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- How It Works -->
-<section id="how-it-works" class="vc-section" style="background:#FFFFFF;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
-  <div class="vc-container">
-    <div style="max-width:620px;margin-bottom:36px;">
-      <div class="vc-eyebrow vc-eyebrow-dark">Workflow Architecture</div>
-      <h2 style="margin:0 0 10px;font-size:1.75rem;font-weight:700;color:var(--navy-midnight);letter-spacing:-0.02em;">
-        How the Estimation Pipeline Works
-      </h2>
-      <p style="margin:0;color:var(--slate);font-size:0.96rem;">
-        Consistent preprocessing during training and live inference eliminates feature mismatch and data leakage.
-      </p>
-    </div>
-
-    <div class="vc-grid-4">
-      <div class="vc-kpi">
-        <div class="vc-kpi-label">Step 01</div>
-        <div style="font-weight:700;color:var(--navy-midnight);margin-bottom:6px;">Validated Profile Input</div>
-        <p style="margin:0;font-size:0.86rem;color:var(--slate);">
-          Enter age, gender, BMI (or height and weight), smoking status, dependents, and region with real-time range validation.
+<!-- Dark Closing Trust & Disclosure Band -->
+<section class="ix-band-dark ix-section">
+  <div class="ix-container">
+    <div class="ix-grid-2" style="gap:44px;align-items:center;" data-reveal>
+      <div>
+        <div class="ix-eyebrow ix-eyebrow-champagne">Transparency &amp; Scope</div>
+        <h2 style="margin:0 0 12px;font-size:1.85rem;font-weight:700;color:var(--ivory-bright);">
+          Built for Honest Financial Planning
+        </h2>
+        <p style="margin:0 0 14px;color:#C8C6BC;font-size:0.95rem;">
+          Insurix estimates are grounded in {{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }} historical medical insurance expense records spanning ages 16–65 across four regional zones, formatted in Indian Rupees (₹).
+        </p>
+        <p style="margin:0;color:var(--muted-on-dark);font-size:0.88rem;">
+          All results are statistical projections designed for planning and informational guidance—not official insurance quotations or binding policy offers.
         </p>
       </div>
-      <div class="vc-kpi">
-        <div class="vc-kpi-label">Step 02</div>
-        <div style="font-weight:700;color:var(--navy-midnight);margin-bottom:6px;">Unified Transformation</div>
-        <p style="margin:0;font-size:0.86rem;color:var(--slate);">
-          Inputs pass through the exact fitted ColumnTransformer (median imputation, StandardScaler, and OneHotEncoder) used in training.
-        </p>
-      </div>
-      <div class="vc-kpi">
-        <div class="vc-kpi-label">Step 03</div>
-        <div style="font-weight:700;color:var(--navy-midnight);margin-bottom:6px;">Ensemble Estimation</div>
-        <p style="margin:0;font-size:0.86rem;color:var(--slate);">
-          The 100-tree Random Forest produces a point estimate alongside the empirical 10th–90th percentile tree dispersion range.
-        </p>
-      </div>
-      <div class="vc-kpi">
-        <div class="vc-kpi-label">Step 04</div>
-        <div style="font-weight:700;color:var(--navy-midnight);margin-bottom:6px;">Insights &amp; Export</div>
-        <p style="margin:0;font-size:0.86rem;color:var(--slate);">
-          Review counterfactual cost drivers, benchmark against dataset quantiles, save to history, or download a PDF report.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Trust, Transparency & Why Choose -->
-<section class="vc-section">
-  <div class="vc-container">
-    <div class="vc-grid-2" style="gap:28px;align-items:stretch;">
-      <div class="vc-card vc-card-pad">
-        <div class="vc-eyebrow vc-eyebrow-dark">Why Choose Vericover</div>
-        <h3 style="margin:0 0 12px;font-size:1.3rem;font-weight:700;color:var(--navy-midnight);">
-          Built for Honest Statistical Interpretation
-        </h3>
-        <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.92rem;display:flex;flex-direction:column;gap:10px;">
-          <li><strong>No Fabricated Confidence Scores:</strong> Uncertainty bounds are computed directly from the dispersion across individual decision trees in the ensemble.</li>
-          <li><strong>Leak-Free Evaluation:</strong> Train/test splitting (80/20) precedes all imputation and scaling, preventing optimistic test leakage.</li>
-          <li><strong>Regression-Appropriate Metrics:</strong> Performance is reported strictly via R², MAE, MSE, and RMSE—never misleading classification percentages.</li>
-          <li><strong>Real Persistent History:</strong> Analytics reflect only actual estimates you run and store locally, paired with empirical dataset summaries.</li>
-        </ul>
-      </div>
-
-      <div class="vc-card vc-card-pad" style="background:var(--navy-midnight);color:#FFFFFF;border-color:var(--navy-deep);display:flex;flex-direction:column;justify-content:space-between;">
-        <div>
-          <div class="vc-eyebrow">Transparency &amp; Scope</div>
-          <h3 style="margin:0 0 12px;font-size:1.3rem;font-weight:700;">
-            Clear Boundaries &amp; Disclosures
-          </h3>
-          <p style="margin:0 0 14px;color:#CBD5E1;font-size:0.92rem;line-height:1.6;">
-            Predictions are derived from {{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }} cleaned policy expense records covering ages 16–65 across four U.S.-style regional categories, formatted in Indian Rupees (₹) per the platform specification.
-          </p>
-          <p style="margin:0 0 22px;color:#94A3B8;font-size:0.86rem;line-height:1.6;">
-            Outputs represent statistical estimates for educational, portfolio, and analytical planning—not official underwriting quotes or policy contracts.
-          </p>
+      <div class="ix-panel-dark ix-panel-pad" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;gap:10px;color:var(--champagne);">
+          <i data-lucide="shield-check" style="width:18px;height:18px;color:var(--sage);"></i>
+          <span class="ix-display" style="font-weight:600;">Ready to estimate your coverage cost?</span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <a href="{{ url_for('calculator') }}" class="btn btn-teal">Launch Premium Calculator</a>
-          <a href="{{ url_for('methodology') }}" class="btn btn-secondary" style="background:transparent;border-color:rgba(255,255,255,0.28);color:#FFFFFF;">Inspect Model Benchmarks</a>
+        <p style="margin:0;font-size:0.88rem;color:var(--muted-on-dark);">
+          Calculate an instant estimate tailored to your profile, or explore our Analytics page to see how age, BMI, and smoking affect regional expenses.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="{{ url_for('calculator') }}" class="btn btn-accent">
+            Calculate Your Premium
+            <i data-lucide="arrow-right" class="ix-arrow-glide" style="width:15px;height:15px;"></i>
+          </a>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light">View Analytics</a>
         </div>
       </div>
     </div>

@@ -3,87 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Vericover | Insurance Premium Prediction Platform{% endblock %}</title>
+  <title>{% block title %}INSURIX | Insurance, Made More Intelligent.{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   {% block head_extra %}{% endblock %}
 </head>
 <body>
-  <header class="vc-header" id="vcHeader">
-    <div class="vc-container vc-nav-inner">
-      <a href="{{ url_for('landing') }}" class="vc-brand">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <rect width="28" height="28" rx="6" fill="#142B4A"/>
-          <path d="M14 5.5L21 8.5V14.2C21 18.4 17.9 21.8 14 23C10.1 21.8 7 18.4 7 14.2V8.5L14 5.5Z" stroke="#168C8C" stroke-width="1.8" fill="rgba(22,140,140,0.16)"/>
-          <path d="M11 14.2L13.1 16.3L17.3 11.8" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Vericover</span>
-        <span class="vc-brand-sub">Actuarial ML</span>
+  <header class="ix-header" id="ixHeader">
+    <div class="ix-container ix-nav-inner">
+      <a href="{{ url_for('landing') }}" class="ix-brand" aria-label="INSURIX Home">
+        <!-- Custom Insurix Isometric Vault & Core Emblem -->
+        <span class="ix-brand-mark">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M19 4.6L6.6 11.7V26.3L12.1 23.1V15.1L19 11.1V4.6Z" fill="#F6F3EC"/>
+            <path d="M21 4.6L33.4 11.7V26.3L27.9 23.1V15.1L21 11.1V4.6Z" fill="#D8B98C"/>
+            <path d="M7.6 28L20 35.2L32.4 28L26.9 24.8L20 28.8L13.1 24.8L7.6 28Z" fill="#D96B35"/>
+            <rect x="17.8" y="17.5" width="4.4" height="8.5" rx="2.2" fill="#D96B35"/>
+            <circle cx="20" cy="14" r="2.2" fill="#F6F3EC"/>
+          </svg>
+        </span>
+        <span class="ix-brand-wordmark">
+          <span class="ix-brand-name">INSURIX</span>
+          <span class="ix-brand-tag">Insurance, Made More Intelligent.</span>
+        </span>
       </a>
 
-      <ul class="vc-nav-links" id="vcNavLinks">
-        <li><a href="{{ url_for('landing') }}" class="vc-nav-link {% if active_page == 'home' %}active{% endif %}">Overview</a></li>
-        <li><a href="{{ url_for('calculator') }}" class="vc-nav-link {% if active_page == 'calculator' %}active{% endif %}">Premium Calculator</a></li>
-        <li><a href="{{ url_for('compare_page') }}" class="vc-nav-link {% if active_page == 'compare' %}active{% endif %}">Scenario Compare</a></li>
-        <li><a href="{{ url_for('dashboard') }}" class="vc-nav-link {% if active_page == 'dashboard' %}active{% endif %}">Analytics</a></li>
-        <li><a href="{{ url_for('methodology') }}" class="vc-nav-link {% if active_page == 'methodology' %}active{% endif %}">Model &amp; Methodology</a></li>
+      <ul class="ix-nav-links" id="ixNavLinks">
+        <li><a href="{{ url_for('landing') }}" class="ix-nav-link {% if active_page == 'home' %}active{% endif %}">Overview</a></li>
+        <li><a href="{{ url_for('calculator') }}" class="ix-nav-link {% if active_page == 'calculator' %}active{% endif %}">Calculator</a></li>
+        <li><a href="{{ url_for('compare_page') }}" class="ix-nav-link {% if active_page == 'compare' %}active{% endif %}">Compare</a></li>
+        <li><a href="{{ url_for('dashboard') }}" class="ix-nav-link {% if active_page == 'dashboard' %}active{% endif %}">Analytics</a></li>
+        <li><a href="{{ url_for('methodology') }}" class="ix-nav-link {% if active_page == 'methodology' %}active{% endif %}">Methodology</a></li>
       </ul>
 
-      <div class="vc-nav-actions">
-        <a href="{{ url_for('calculator') }}" class="btn btn-primary btn-sm">Calculate Your Premium</a>
+      <div class="ix-nav-actions">
+        <a href="{{ url_for('calculator') }}" class="btn btn-accent btn-sm">
+          Calculate Your Premium
+          <i data-lucide="arrow-right" class="ix-arrow-glide" style="width:14px;height:14px;"></i>
+        </a>
       </div>
 
-      <button class="vc-mobile-toggle" id="vcMobileToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
+      <button class="ix-mobile-toggle" id="ixMobileToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <i data-lucide="menu" style="width:19px;height:19px;"></i>
       </button>
     </div>
   </header>
 
-  <main class="vc-main">
+  <main class="ix-main">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="vc-footer">
-    <div class="vc-container">
-      <div class="vc-footer-grid">
+  <footer class="ix-footer">
+    <div class="ix-container">
+      <div class="ix-footer-grid">
         <div>
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#FFFFFF;font-weight:700;font-size:1rem;">
-            Vericover Actuarial Intelligence
-          </div>
-          <p style="margin:0;color:#94A3B8;max-width:420px;line-height:1.6;">
-            Unified machine learning insurance premium estimation platform built on a leak-free Random Forest regression pipeline evaluated across {{ metadata.cleaning_summary.cleaned_rows if metadata else '33,174' }} cleaned historical policy records.
+          <a href="{{ url_for('landing') }}" style="display:inline-flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M19 4.6L6.6 11.7V26.3L12.1 23.1V15.1L19 11.1V4.6Z" fill="#F6F3EC"/>
+              <path d="M21 4.6L33.4 11.7V26.3L27.9 23.1V15.1L21 11.1V4.6Z" fill="#D8B98C"/>
+              <path d="M7.6 28L20 35.2L32.4 28L26.9 24.8L20 28.8L13.1 24.8L7.6 28Z" fill="#D96B35"/>
+              <rect x="17.8" y="17.5" width="4.4" height="8.5" rx="2.2" fill="#D96B35"/>
+              <circle cx="20" cy="14" r="2.2" fill="#F6F3EC"/>
+            </svg>
+            <span class="ix-brand-wordmark">
+              <span class="ix-brand-name" style="font-size:1.02rem;">INSURIX</span>
+              <span class="ix-brand-tag">Insurance, Made More Intelligent.</span>
+            </span>
+          </a>
+          <p style="margin:0;max-width:430px;line-height:1.65;">
+            Intelligent health insurance cost estimation, factor-level transparency, and side-by-side policy scenario planning built for clarity and financial confidence.
           </p>
         </div>
         <div>
-          <div style="color:#FFFFFF;font-weight:600;margin-bottom:10px;">Platform</div>
-          <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="ix-display" style="color:var(--ivory-bright);font-weight:600;margin-bottom:12px;">Platform</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
             <a href="{{ url_for('calculator') }}">Premium Calculator</a>
             <a href="{{ url_for('compare_page') }}">Scenario Comparison</a>
-            <a href="{{ url_for('dashboard') }}">Analytics Dashboard</a>
+            <a href="{{ url_for('dashboard') }}">Analytics &amp; History</a>
           </div>
         </div>
         <div>
-          <div style="color:#FFFFFF;font-weight:600;margin-bottom:10px;">Governance</div>
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            <a href="{{ url_for('methodology') }}">Model Benchmarks</a>
-            <a href="{{ url_for('methodology') }}#pipeline">Preprocessing Pipeline</a>
-            <a href="{{ url_for('methodology') }}#limitations">Limitations &amp; Disclosure</a>
+          <div class="ix-display" style="color:var(--ivory-bright);font-weight:600;margin-bottom:12px;">Resources</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <a href="{{ url_for('methodology') }}">Methodology</a>
+            <a href="{{ url_for('methodology') }}#limitations">Scope &amp; Disclosures</a>
           </div>
         </div>
       </div>
-      <div class="vc-footer-bottom">
-        <span>Estimates are produced by a trained ML regression model for analytical evaluation and are not official insurance quotations.</span>
-        <span>Engine: {{ metadata.selected_model if metadata else 'Random Forest' }} (Test R² = {{ metadata.selected_metrics.r2_score if metadata else '0.9805' }})</span>
+      <div class="ix-footer-bottom">
+        <span>© 2026 INSURIX. All rights reserved.</span>
+        <span>Estimates are informational projections and do not constitute an official insurance quotation or policy contract.</span>
       </div>
     </div>
   </footer>
 
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

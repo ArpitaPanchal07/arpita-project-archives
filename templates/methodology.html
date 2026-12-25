@@ -1,59 +1,60 @@
 {% extends "base.html" %}
-{% block title %}Model &amp; Methodology | Vericover{% endblock %}
+{% block title %}Model &amp; Methodology | Insurix{% endblock %}
 
 {% block head_extra %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 {% endblock %}
 
 {% block content %}
-<section class="vc-page-head">
-  <div class="vc-container">
-    <div class="vc-eyebrow">Technical Evaluation &amp; Governance</div>
-    <h1 class="vc-page-title">ML Architecture, Benchmarks &amp; Methodology</h1>
-    <p class="vc-page-desc">
-      Full technical transparency for reviewers and evaluators: leak-free preprocessing, held-out test metrics across eight regression algorithms, automatic model selection, and feature importances.
+<section class="ix-page-head">
+  <div class="ix-ambient-bg" aria-hidden="true"></div>
+  <div class="ix-container">
+    <div class="ix-eyebrow ix-eyebrow-champagne">Technical Evaluation &amp; Governance</div>
+    <h1 class="ix-page-title">ML Architecture, Benchmarks &amp; Methodology</h1>
+    <p class="ix-page-desc">
+      Full technical transparency for reviewers: leak-free preprocessing, held-out test metrics across eight regression algorithms, automatic engine selection, and feature importances.
     </p>
   </div>
 </section>
 
-<section class="vc-section-compact">
-  <div class="vc-container" style="display:flex;flex-direction:column;gap:24px;">
+<section class="ix-section-compact ix-band-ivory">
+  <div class="ix-container" style="display:flex;flex-direction:column;gap:26px;">
 
-    <!-- Selected Model KPI Strip -->
-    <div class="vc-grid-4">
-      <div class="vc-kpi">
-        <div class="vc-kpi-label">Active Production Model</div>
-        <div class="vc-kpi-value" style="font-size:1.3rem;">{{ metadata.selected_model }}</div>
-        <div class="vc-kpi-meta">Selected automatically by Test R²</div>
+    <!-- Selected Model Metric Strip -->
+    <div class="ix-metric-strip">
+      <div class="ix-metric-cell">
+        <div class="ix-metric-label">Active Production Engine</div>
+        <div class="ix-metric-val" style="font-size:1.35rem;">{{ metadata.selected_model }}</div>
+        <div class="ix-metric-meta">Auto-selected by Test R²</div>
       </div>
-      <div class="vc-kpi">
-        <div class="vc-kpi-label">Held-Out Test R²</div>
-        <div class="vc-kpi-value" style="color:var(--teal-dark);">{{ "%.4f"|format(metadata.selected_metrics.r2_score) }}</div>
-        <div class="vc-kpi-meta">5-Fold CV R²: {{ "%.4f"|format(metadata.selected_metrics.cv_r2_mean) }} ± {{ "%.4f"|format(metadata.selected_metrics.cv_r2_std) }}</div>
+      <div class="ix-metric-cell">
+        <div class="ix-metric-label">Held-Out Test R²</div>
+        <div class="ix-metric-val" style="color:var(--orange);">{{ "%.4f"|format(metadata.selected_metrics.r2_score) }}</div>
+        <div class="ix-metric-meta">5-Fold CV R²: {{ "%.4f"|format(metadata.selected_metrics.cv_r2_mean) }} ± {{ "%.4f"|format(metadata.selected_metrics.cv_r2_std) }}</div>
       </div>
-      <div class="vc-kpi">
-        <div class="vc-kpi-label">Mean Absolute Error (MAE)</div>
-        <div class="vc-kpi-value">₹ {{ "{:,.2f}".format(metadata.selected_metrics.mae) }}</div>
-        <div class="vc-kpi-meta">Evaluated on {{ "{:,}".format(metadata.test_rows) }} test rows</div>
+      <div class="ix-metric-cell">
+        <div class="ix-metric-label">Mean Absolute Error (MAE)</div>
+        <div class="ix-metric-val">₹ {{ "{:,.2f}".format(metadata.selected_metrics.mae) }}</div>
+        <div class="ix-metric-meta">Evaluated on {{ "{:,}".format(metadata.test_rows) }} test rows</div>
       </div>
-      <div class="vc-kpi">
-        <div class="vc-kpi-label">Root Mean Squared Error</div>
-        <div class="vc-kpi-value">₹ {{ "{:,.2f}".format(metadata.selected_metrics.rmse) }}</div>
-        <div class="vc-kpi-meta">MSE: {{ "{:,.0f}".format(metadata.selected_metrics.mse) }}</div>
+      <div class="ix-metric-cell">
+        <div class="ix-metric-label">Root Mean Squared Error</div>
+        <div class="ix-metric-val">₹ {{ "{:,.2f}".format(metadata.selected_metrics.rmse) }}</div>
+        <div class="ix-metric-meta">MSE: {{ "{:,.0f}".format(metadata.selected_metrics.mse) }}</div>
       </div>
     </div>
 
-    <!-- Model Benchmark Table + Chart -->
-    <div class="vc-card">
-      <div class="vc-card-header">
+    <!-- Algorithm Benchmark Table -->
+    <div class="ix-panel">
+      <div class="ix-panel-head">
         <div>
-          <h2 class="vc-card-title">Algorithm Benchmark Comparison ({{ metadata.split_ratio }})</h2>
-          <p class="vc-card-subtitle">All candidate models use identical leak-free ColumnTransformer preprocessing fitted strictly on the training split.</p>
+          <h2 class="ix-panel-title">Algorithm Benchmark Comparison ({{ metadata.split_ratio }})</h2>
+          <p class="ix-panel-sub">All candidate models use identical leak-free ColumnTransformer preprocessing fitted strictly on the training split.</p>
         </div>
-        <span class="vc-badge vc-badge-sage">Zero Data Leakage</span>
+        <span class="ix-badge ix-badge-sage">Zero Data Leakage</span>
       </div>
-      <div class="vc-table-wrap">
-        <table class="vc-table">
+      <div class="ix-table-wrap">
+        <table class="ix-table">
           <thead>
             <tr>
               <th>Model Algorithm</th>
@@ -69,8 +70,8 @@
           <tbody>
             {% for m in metadata.models_comparison %}
             <tr class="{% if m.selected %}is-selected{% endif %}">
-              <td style="font-weight:700;color:var(--navy-midnight);">{{ m.name }}</td>
-              <td class="mono" style="font-weight:700;color:{% if m.selected %}var(--teal-dark){% else %}var(--ink){% endif %};">{{ "%.4f"|format(m.r2_score) }}</td>
+              <td style="font-weight:700;color:var(--ink);">{{ m.name }}</td>
+              <td class="mono" style="font-weight:700;color:{% if m.selected %}var(--orange){% else %}var(--ink){% endif %};">{{ "%.4f"|format(m.r2_score) }}</td>
               <td class="mono">{{ "%.4f"|format(m.cv_r2_mean) }} ± {{ "%.4f"|format(m.cv_r2_std) }}</td>
               <td class="mono">₹ {{ "{:,.2f}".format(m.mae) }}</td>
               <td class="mono">₹ {{ "{:,.2f}".format(m.rmse) }}</td>
@@ -78,9 +79,9 @@
               <td class="mono">{{ m.train_time_sec }}s</td>
               <td>
                 {% if m.selected %}
-                <span class="vc-badge vc-badge-low">Selected Engine</span>
+                <span class="ix-badge ix-badge-orange">Selected Engine</span>
                 {% else %}
-                <span class="vc-badge vc-badge-navy">Evaluated</span>
+                <span class="ix-badge ix-badge-champagne">Evaluated</span>
                 {% endif %}
               </td>
             </tr>
@@ -90,51 +91,51 @@
       </div>
     </div>
 
-    <div class="vc-grid-2" style="gap:20px;">
-      <div class="vc-card vc-card-pad">
-        <h3 class="vc-card-title">Test R² Score by Algorithm</h3>
-        <p class="vc-card-subtitle" style="margin-bottom:12px;">Non-linear ensembles capture interaction effects far better than linear baselines</p>
+    <div class="ix-grid-2" style="gap:20px;">
+      <div class="ix-panel ix-panel-pad">
+        <h3 class="ix-panel-title">Test R² Score by Algorithm</h3>
+        <p class="ix-panel-sub" style="margin-bottom:12px;">Non-linear ensembles capture interaction effects far better than linear baselines</p>
         <div style="position:relative;height:280px;">
           <canvas id="modelR2Chart"></canvas>
         </div>
       </div>
 
-      <div class="vc-card vc-card-pad">
-        <h3 class="vc-card-title">Global Feature Importances (Random Forest)</h3>
-        <p class="vc-card-subtitle" style="margin-bottom:12px;">Aggregated impurity-reduction weights across the 6 customer inputs</p>
+      <div class="ix-panel ix-panel-pad">
+        <h3 class="ix-panel-title">Global Feature Importances (Random Forest)</h3>
+        <p class="ix-panel-sub" style="margin-bottom:12px;">Aggregated impurity-reduction weights across the 6 customer inputs</p>
         <div style="position:relative;height:280px;">
           <canvas id="featureImpChart"></canvas>
         </div>
       </div>
     </div>
 
-    <!-- Preprocessing & Data Hygiene -->
-    <div id="pipeline" class="vc-grid-2" style="gap:20px;">
-      <div class="vc-card vc-card-pad">
-        <div class="vc-eyebrow vc-eyebrow-dark">Data Hygiene &amp; Splitting</div>
-        <h3 style="margin:0 0 12px;font-size:1.15rem;font-weight:700;color:var(--navy-midnight);">Dataset Cleaning Summary</h3>
-        <div class="vc-table-wrap">
-          <table class="vc-table">
+    <!-- Preprocessing & Limitations -->
+    <div id="pipeline" class="ix-grid-2" style="gap:20px;">
+      <div class="ix-panel ix-panel-pad">
+        <div class="ix-eyebrow ix-eyebrow-sage">Data Hygiene &amp; Splitting</div>
+        <h3 style="margin:0 0 14px;font-size:1.15rem;font-weight:700;">Dataset Cleaning Summary</h3>
+        <div class="ix-table-wrap">
+          <table class="ix-table">
             <tbody>
               <tr><td>Raw Records (<code>insurance_35000.csv</code>)</td><td class="mono" style="text-align:right;font-weight:600;">{{ "{:,}".format(metadata.cleaning_summary.raw_rows) }}</td></tr>
               <tr><td>Rows Missing Target (<code>expenses</code>) Removed</td><td class="mono" style="text-align:right;">-{{ "{:,}".format(metadata.cleaning_summary.missing_target_rows_removed) }}</td></tr>
               <tr><td>Exact Duplicate Rows Removed</td><td class="mono" style="text-align:right;">-{{ "{:,}".format(metadata.cleaning_summary.duplicate_rows_removed) }}</td></tr>
               <tr><td>Negative Synthetic Noise Target Rows Removed</td><td class="mono" style="text-align:right;">-{{ metadata.cleaning_summary.negative_target_rows_removed }}</td></tr>
-              <tr><td><strong>Final Cleaned Evaluation Dataset</strong></td><td class="mono" style="text-align:right;font-weight:700;color:var(--teal-dark);">{{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }}</td></tr>
+              <tr><td><strong>Final Cleaned Evaluation Dataset</strong></td><td class="mono" style="text-align:right;font-weight:700;color:var(--sage-dark);">{{ "{:,}".format(metadata.cleaning_summary.cleaned_rows) }}</td></tr>
               <tr><td>Training Split (80%) / Held-Out Test Split (20%)</td><td class="mono" style="text-align:right;">{{ "{:,}".format(metadata.train_rows) }} / {{ "{:,}".format(metadata.test_rows) }}</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div id="limitations" class="vc-card vc-card-pad">
-        <div class="vc-eyebrow vc-eyebrow-dark">Pipeline Integrity &amp; Limitations</div>
-        <h3 style="margin:0 0 12px;font-size:1.15rem;font-weight:700;color:var(--navy-midnight);">Engineering Improvements Applied</h3>
-        <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.89rem;display:flex;flex-direction:column;gap:9px;line-height:1.55;">
-          <li><strong>Fixed Gender Encoding Mismatch:</strong> Resolved an inconsistency in the legacy codebase where training mapped <code>male: 0</code> while inference passed <code>Male: 1</code>. Canonical string categories are now handled inside a unified <code>OneHotEncoder</code> pipeline.</li>
+      <div id="limitations" class="ix-panel-dark ix-panel-pad">
+        <div class="ix-eyebrow ix-eyebrow-champagne">Pipeline Integrity &amp; Limitations</div>
+        <h3 style="margin:0 0 14px;font-size:1.15rem;font-weight:700;color:var(--ivory-bright);">Engineering Improvements Applied</h3>
+        <ul style="margin:0;padding-left:18px;color:#D5D4CA;font-size:0.89rem;display:flex;flex-direction:column;gap:10px;line-height:1.58;">
+          <li><strong>Fixed Gender Encoding Mismatch:</strong> Resolved an inconsistency in the original codebase where training mapped <code>male: 0</code> while inference passed <code>Male: 1</code>. Canonical string categories are handled inside one unified <code>OneHotEncoder</code> pipeline.</li>
           <li><strong>Eliminated Train-Test Data Leakage:</strong> Moved median/mode imputation and <code>StandardScaler</code> inside a scikit-learn <code>Pipeline</code> fitted exclusively on <code>X_train</code>.</li>
-          <li><strong>Preserved Continuous Precision:</strong> Removed legacy <code>astype(int)</code> casting on BMI so decimal BMI values retain full predictive granularity.</li>
-          <li><strong>Known Limitations:</strong> The training dataset spans ages 16–65 and includes only six demographic/health variables; external factors such as pre-existing conditions, plan deductible, or sum insured are outside the model's feature space.</li>
+          <li><strong>Preserved Continuous Precision:</strong> Removed legacy <code>astype(int)</code> truncation on BMI so decimal BMI values retain full predictive granularity.</li>
+          <li><strong>Known Limitations:</strong> Training records span ages 16–65 and six demographic/health features; external variables like pre-existing conditions or sum insured sit outside the model's feature space.</li>
         </ul>
       </div>
     </div>
@@ -148,6 +149,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   const models = {{ metadata.models_comparison | tojson }};
   const featImp = {{ metadata.feature_importances | tojson }};
+  const pal = window.Insurix.chartPalette;
+  const defaults = window.Insurix.chartDefaults();
 
   new Chart(document.getElementById("modelR2Chart"), {
     type: "bar",
@@ -157,7 +160,8 @@ document.addEventListener("DOMContentLoaded", () => {
         {
           label: "Held-Out Test R²",
           data: models.map((m) => m.r2_score),
-          backgroundColor: models.map((m) => (m.selected ? "#168C8C" : "#142B4A")),
+          backgroundColor: models.map((m) => (m.selected ? pal.burntOrange : pal.mutedPlum)),
+          hoverBackgroundColor: pal.terracotta,
           borderRadius: 4,
         },
       ],
@@ -166,10 +170,17 @@ document.addEventListener("DOMContentLoaded", () => {
       indexAxis: "y",
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      animation: { duration: 500 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...defaults.tooltip,
+          callbacks: { label: (c) => ` Test R²: ${Number(c.parsed.x).toFixed(4)}` },
+        },
+      },
       scales: {
-        x: { min: 0, max: 1.0, grid: { color: "#E2E8F0" } },
-        y: { grid: { display: false } },
+        x: { min: 0, max: 1.0, grid: { color: pal.gridLine }, border: { display: false } },
+        y: { grid: { display: false }, border: { display: false } },
       },
     },
   });
@@ -182,7 +193,10 @@ document.addEventListener("DOMContentLoaded", () => {
         {
           label: "Importance (%)",
           data: featImp.map((f) => f.percentage),
-          backgroundColor: "#168C8C",
+          backgroundColor: featImp.map((_, i) =>
+            i === 0 ? pal.burntOrange : i === 1 ? pal.terracotta : pal.warmChampagne
+          ),
+          hoverBackgroundColor: pal.mutedPlum,
           borderRadius: 4,
         },
       ],
@@ -191,10 +205,17 @@ document.addEventListener("DOMContentLoaded", () => {
       indexAxis: "y",
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      animation: { duration: 500 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...defaults.tooltip,
+          callbacks: { label: (c) => ` Importance: ${c.parsed.x}%` },
+        },
+      },
       scales: {
-        x: { min: 0, max: 70, ticks: { callback: (v) => v + "%" }, grid: { color: "#E2E8F0" } },
-        y: { grid: { display: false } },
+        x: { min: 0, max: 70, ticks: { callback: (v) => v + "%" }, grid: { color: pal.gridLine }, border: { display: false } },
+        y: { grid: { display: false }, border: { display: false } },
       },
     },
   });
